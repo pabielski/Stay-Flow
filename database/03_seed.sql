@@ -21,3 +21,28 @@ INSERT INTO identity.roles (name, normalized_name, concurrency_stamp, descriptio
     ('Recepcja',      'RECEPCJA',      gen_random_uuid()::text, 'Obsługa pobytów i gości', true),
     ('Pokojowa',      'POKOJOWA',      gen_random_uuid()::text, 'Wykonywanie zadań sprzątania', true),
     ('Technik',       'TECHNIK',       gen_random_uuid()::text, 'Obsługa zgłoszeń usterek', true);
+
+-- Kody muszą być identyczne jak stałe w StayFlow.Services/Common/Authorization/Permissions.cs
+INSERT INTO permissions (code, description) VALUES
+    ('hotels.view',       'Przeglądanie hoteli'),
+    ('hotels.manage',     'Dodawanie, edycja i dezaktywacja hoteli'),
+    ('hotels.all',        'Dostęp do wszystkich hoteli'),
+    ('room_types.manage', 'Zarządzanie typami pokoi'),
+    ('users.manage',      'Zarządzanie użytkownikami i rolami');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM (VALUES
+    ('ADMINISTRATOR', 'hotels.view'),
+    ('ADMINISTRATOR', 'hotels.manage'),
+    ('ADMINISTRATOR', 'hotels.all'),
+    ('ADMINISTRATOR', 'room_types.manage'),
+    ('ADMINISTRATOR', 'users.manage'),
+    ('MANAGER',       'hotels.view'),
+    ('MANAGER',       'room_types.manage'),
+    ('RECEPCJA',      'hotels.view'),
+    ('POKOJOWA',      'hotels.view'),
+    ('TECHNIK',       'hotels.view')
+) AS mapping (role_name, permission_code)
+JOIN identity.roles r ON r.normalized_name = mapping.role_name
+JOIN permissions p    ON p.code = mapping.permission_code;

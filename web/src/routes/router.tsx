@@ -2,16 +2,31 @@ import { createBrowserRouter } from "react-router";
 import { PanelLayout } from "../layouts/PanelLayout";
 import { DashboardPage } from "../pages/DashboardPage";
 import { HotelsPage } from "../pages/HotelsPage";
+import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { UsersPage } from "../pages/UsersPage";
+import { ProtectedRoute } from "./ProtectedRoute";
+import { PermissionRoute } from "./PermissionRoute";
+import { Permissions } from "../features/users/permissions";
 
 export const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
   {
-    path: "/",
-    element: <PanelLayout />,
+    element: <ProtectedRoute />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: "hotels", element: <HotelsPage /> },
-      { path: "*", element: <NotFoundPage /> },
+      {
+        path: "/",
+        element: <PanelLayout />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: "hotels", element: <HotelsPage /> },
+          {
+            element: <PermissionRoute permission={Permissions.UsersManage} />,
+            children: [{ path: "users", element: <UsersPage /> }],
+          },
+          { path: "*", element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]);

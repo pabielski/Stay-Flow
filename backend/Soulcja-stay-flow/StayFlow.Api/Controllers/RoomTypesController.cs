@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Features.RoomTypes.Queries;
 using System.ComponentModel.DataAnnotations;
 
@@ -18,6 +20,7 @@ public class RoomTypesController : ControllerBase
 
     //get all
     [HttpGet]
+    [Authorize(Policy = Permissions.HotelsView)]
     public async Task<IActionResult> GetRoomTypes([Required]long? hotelId)
     {
         //if (hotelId is null)

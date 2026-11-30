@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Features.Hotels.Commands;
 using StayFlow.Services.Features.Hotels.Queries;
 
@@ -23,13 +25,17 @@ public class HotelsController : ControllerBase
     }
     //get all
     [HttpGet]
+    [Authorize(Policy = Permissions.HotelsView)]
     public async Task<IActionResult> GetAll()
     {
+
         var hotels = await _getHotels.HandleAsync();
         return Ok(hotels);
     }
+
     //get by id
     [HttpGet("{id}")]
+    [Authorize(Policy = Permissions.HotelsView)]
     public async Task<IActionResult> GetById(long id)
     {
         var hotel = await _getHotelById.HandleAsync(id);
@@ -38,6 +44,7 @@ public class HotelsController : ControllerBase
     }
     //create
     [HttpPost]
+    [Authorize(Policy = Permissions.HotelsManage)]
     public async Task<IActionResult> Create(CreateHotelRequest request)
     {
         var hotel = await _createHotel.HandleAsync(request);
@@ -46,6 +53,7 @@ public class HotelsController : ControllerBase
     }
     //update
     [HttpPut("{id}")]
+    [Authorize(Policy = Permissions.HotelsManage)]
     public async Task<IActionResult> Update(long id, UpdateHotelRequest request)
     {
         await _updateHotel.HandleAsync(id, request);
@@ -54,6 +62,7 @@ public class HotelsController : ControllerBase
     }
     //delete
     [HttpDelete("{id}")]
+    [Authorize(Policy = Permissions.HotelsManage)]
     public async Task<IActionResult> Delete(long id)
     {
        await _deactivateHotel.HandleAsync(id);

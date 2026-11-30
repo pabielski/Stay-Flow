@@ -32,7 +32,24 @@ public class GlobalExceptionHandler : IExceptionHandler
             title = "Konflikt danych";
             detail = exception.Message;
         }
-        else
+        else if (exception is UnauthorizedException)
+        {
+            status = StatusCodes.Status401Unauthorized;
+            title = "Brak autoryzacji";
+            detail = exception.Message;
+        }
+        else if (exception is ValidationException)
+        {
+            status = StatusCodes.Status400BadRequest;
+            title = "Nieprawidłowe dane";
+            detail = exception.Message;
+        }
+        else if (exception is ForbiddenException)
+        {
+            status = StatusCodes.Status403Forbidden;
+            title = "Brak uprawnień";
+            detail = exception.Message;
+        }
         {
             _logger.LogError(exception, "Nieobsłużony wyjątek");
             status = StatusCodes.Status500InternalServerError;

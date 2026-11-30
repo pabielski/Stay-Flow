@@ -9,12 +9,27 @@ import {
   ListItemText,
   Toolbar,
   Typography,
+  Button,
 } from "@mui/material";
 import { navigationItems } from "./navigation";
+import { useNavigate } from "react-router";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 const drawerWidth = 240;
 
 export function PanelLayout() {
+  const { user, logout, hasPermission } = useAuth();
+  const navigate = useNavigate();
+
+  const visibleItems = navigationItems.filter(
+    (item) => !item.permission || hasPermission(item.permission),
+  );
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
@@ -22,9 +37,19 @@ export function PanelLayout() {
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
         <Toolbar>
-          <Typography variant="h6" component="div" noWrap>
+          <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1 }}>
             StayFlow
           </Typography>
+          <Typography variant="body2" sx={{ mr: 2 }}>
+            {user?.fullName}
+          </Typography>
+          <Button
+            color="inherit"
+            startIcon={<LogoutIcon />}
+            onClick={handleLogout}
+          >
+            Wyloguj
+          </Button>
         </Toolbar>
       </AppBar>
       <Drawer
@@ -37,7 +62,7 @@ export function PanelLayout() {
       >
         <Toolbar />
         <List>
-          {navigationItems.map((item) => (
+          {visibleItems.map((item) => (
             <ListItemButton
               key={item.path}
               component={NavLink}
