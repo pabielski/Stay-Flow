@@ -4,10 +4,12 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { HotelsPage } from "../pages/HotelsPage";
 import { LoginPage } from "../pages/LoginPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { RoomTypesPage } from "../pages/RoomTypesPage";
 import { UsersPage } from "../pages/UsersPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { PermissionRoute } from "./PermissionRoute";
 import { Permissions } from "../features/users/permissions";
+import { RoomsPage } from "../pages/RoomsPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -20,6 +22,11 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardPage /> },
           { path: "hotels", element: <HotelsPage /> },
+          { path: "rooms", element: <RoomsPage /> },
+          {
+            element: <PermissionRoute permission={Permissions.HotelsView} />,
+            children: [{ path: "room-types", element: <RoomTypesPage /> }],
+          },
           {
             element: <PermissionRoute permission={Permissions.UsersManage} />,
             children: [{ path: "users", element: <UsersPage /> }],

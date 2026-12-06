@@ -6,15 +6,15 @@ public abstract class HotelRequestBase
 {
     [Required(ErrorMessage = "Nazwa jest wymagana.")]
     [MaxLength(200)]
-    public string Name { get; set; } = "";
+    public string Name { get; set; } = null!;
 
     [Required(ErrorMessage = "Miasto jest wymagane.")]
     [MaxLength(100)]
-    public string City { get; set; } = "";
+    public string City { get; set; } = null!;
 
     [Required(ErrorMessage = "Adres jest wymagany.")]
     [MaxLength(300)]
-    public string Address { get; set; } = "";
+    public string Address { get; set; } = null!;
 
     [MaxLength(30)]
     public string? Phone { get; set; }

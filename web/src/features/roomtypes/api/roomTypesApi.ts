@@ -1,15 +1,34 @@
-import type { RoomType } from "../types/roomTypes";
+import { apiFetch } from "../../../lib/http";
+import type {
+  CreateRoomTypeRequest,
+  RoomType,
+  UpdateRoomTypeRequest,
+} from "../types/roomTypes";
 
-const API_URL = import.meta.env.VITE_API_URL;
+export const roomTypesKeys = {
+  all: ["roomTypes"] as const,
+};
 
-export async function getRoomTypes(hotelId: number): Promise<RoomType[]> {
-  const response = await fetch(`${API_URL}/api/roomtypes?hotelId=${hotelId}`);
+export function getRoomTypes(hotelId: number) {
+  return apiFetch<RoomType[]>(`/api/hotels/${hotelId}/room-types`);
+}
 
-  if (!response.ok) {
-    throw new Error(
-      `Nie udało się pobrać typów pokoi (kod ${response.status}).`,
-    );
-  }
+export function createRoomType(request: CreateRoomTypeRequest) {
+  return apiFetch<RoomType>("/api/room-types", {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
+}
 
-  return response.json();
+export function updateRoomType(id: number, request: UpdateRoomTypeRequest) {
+  return apiFetch<void>(`/api/room-types/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(request),
+  });
+}
+
+export function deactivateRoomType(id: number) {
+  return apiFetch<void>(`/api/room-types/${id}`, {
+    method: "DELETE",
+  });
 }

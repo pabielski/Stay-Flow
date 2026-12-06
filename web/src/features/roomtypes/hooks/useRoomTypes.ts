@@ -1,12 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { roomTypesKeys } from "../types/roomTypes";
-import { getRoomTypes } from "../api/roomTypesApi";
-export function useRoomTypes(hotelId: number) {
+import { getRoomTypes, roomTypesKeys } from "../api/roomTypesApi";
+
+type UseRoomTypesOptions = {
+  includeInactive: boolean;
+};
+
+export function useRoomTypes(
+  hotelId: number,
+  { includeInactive }: UseRoomTypesOptions,
+) {
   const query = useQuery({
     queryKey: [...roomTypesKeys.all, hotelId],
     queryFn: () => getRoomTypes(hotelId),
   });
-  const roomTypes = query.data ?? [];
+
+  const allRoomTypes = query.data ?? [];
+  const roomTypes = includeInactive
+    ? allRoomTypes
+    : allRoomTypes.filter((roomType) => roomType.isActive);
+
   return {
     roomTypes,
     isLoading: query.isPending,

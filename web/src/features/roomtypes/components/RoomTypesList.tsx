@@ -5,7 +5,9 @@ type RoomTypesListProps = {
   hotelId: number;
 };
 export function RoomTypesList({ hotelId }: RoomTypesListProps) {
-  const { roomTypes, isLoading, error } = useRoomTypes(hotelId);
+  const { roomTypes, isLoading, error } = useRoomTypes(hotelId, {
+    includeInactive: false,
+  });
   if (isLoading) return <CircularProgress size={14} />;
   if (error) return <Alert severity="error">{error}</Alert>;
 

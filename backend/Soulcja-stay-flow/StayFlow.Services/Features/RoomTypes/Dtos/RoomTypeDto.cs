@@ -13,6 +13,8 @@ namespace StayFlow.Services.Features.RoomTypes.Dtos
         public short MaxOccupancy { get; set; }
         public decimal SizeM2 { get; set; }
         public bool IsActive { get; set; }
+        public decimal PricePerNight { get; set; }
+
 
     }
 }

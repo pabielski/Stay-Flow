@@ -16,7 +16,9 @@ namespace StayFlow.Services.Features.RoomTypes.Dtos
             Description = roomType.Description,
             MaxOccupancy = roomType.MaxOccupancy,
             SizeM2 = roomType.SizeM2,
-            IsActive = roomType.IsActive
+            IsActive = roomType.IsActive,
+            PricePerNight = roomType.PricePerNight
+
         };
     }
 }

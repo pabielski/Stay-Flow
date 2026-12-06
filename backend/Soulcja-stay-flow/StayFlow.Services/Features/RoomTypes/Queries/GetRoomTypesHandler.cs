@@ -1,22 +1,33 @@
-﻿using StayFlow.Data;
-using StayFlow.Services.Features.Hotels.Dtos;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using StayFlow.Data;
+using StayFlow.Services.Common.Authorization;
+using StayFlow.Services.Common.Exceptions;
 using StayFlow.Services.Features.RoomTypes.Dtos;
-namespace StayFlow.Services.Features.RoomTypes.Queries
+
+namespace StayFlow.Services.Features.RoomTypes.Queries;
+
+public class GetRoomTypesHandler
 {
-    public class GetRoomTypesHandler
+    private readonly StayFlowDbContext _db;
+    private readonly ICurrentUser _currentUser;
+
+    public GetRoomTypesHandler(StayFlowDbContext db, ICurrentUser currentUser)
     {
-        private readonly StayFlowDbContext _db;
+        _db = db;
+        _currentUser = currentUser;
+    }
 
-        public GetRoomTypesHandler( StayFlowDbContext db)
+    public async Task<List<RoomTypeDto>> HandleAsync(long hotelId)
+    {
+        if (!_currentUser.CanAccessHotel(hotelId))
         {
-            _db = db;
+            throw new ForbiddenException("Brak dostępu do tego hotelu.");
         }
 
-        public async Task<List<RoomTypeDto>> HandleAsync(long hotelId)
-        {
-            return await _db.RoomTypes.OrderBy(r => r.Name).Where(r => r.HotelId == hotelId).Select(r => r.ToDto()).ToListAsync();
-        }
-
+        return await _db.RoomTypes
+            .Where(r => r.HotelId == hotelId)
+            .OrderBy(r => r.Name)
+            .Select(r => r.ToDto())
+            .ToListAsync();
     }
 }
