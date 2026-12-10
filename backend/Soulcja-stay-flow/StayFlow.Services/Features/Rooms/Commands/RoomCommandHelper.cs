@@ -32,17 +32,19 @@ namespace StayFlow.Services.Features.Rooms.Commands
             }
 
         }
-        public static async Task EnsureRoomTypeAsync(StayFlowDbContext db, long hotelId, long roomTypeId)
+        public static async Task<RoomType> EnsureRoomTypeAsync(StayFlowDbContext db, long hotelId, long roomTypeId)
         {
-            var roomTypeIsValid = await db.RoomTypes.AnyAsync(rt =>
+            var roomType = await db.RoomTypes.FirstOrDefaultAsync(rt =>
                 rt.Id == roomTypeId &&
                 rt.HotelId == hotelId &&
                 rt.IsActive);
 
-            if (!roomTypeIsValid)
+            if (roomType is null)
             {
                 throw new ValidationException(RoomTypeNotFoundMessage);
             }
+
+            return roomType;
         }
         public static async Task SaveAsync(StayFlowDbContext db)
         {

@@ -2,7 +2,6 @@
 using StayFlow.Data;
 using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Features.Hotels.Dtos;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 namespace StayFlow.Services.Features.Hotels.Queries;
 
 public class GetHotelsHandler

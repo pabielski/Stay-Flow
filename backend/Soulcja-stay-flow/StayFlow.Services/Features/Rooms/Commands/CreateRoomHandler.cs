@@ -34,13 +34,11 @@ namespace StayFlow.Services.Features.Rooms.Commands
             room.HotelId=request.HotelId;
             RoomCommandHelper.ApplyTo(room, request);
             await RoomCommandHelper.EnsureUniqueAsync(_db, room.Number, room.HotelId);
-            await RoomCommandHelper.EnsureRoomTypeAsync(_db, room.HotelId, room.RoomTypeId);
+            room.RoomType = await RoomCommandHelper.EnsureRoomTypeAsync(_db, room.HotelId, room.RoomTypeId);
 
             _db.Rooms.Add(room);
             await RoomCommandHelper.SaveAsync(_db);
 
-            // ToDto reads room.RoomType.Name, which EF does not load on Add.
-            await _db.Entry(room).Reference(r => r.RoomType).LoadAsync();
             return room.ToDto();
         }
     }
