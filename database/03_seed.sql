@@ -28,6 +28,8 @@ INSERT INTO permissions (code, description) VALUES
     ('hotels.all',        'Dostęp do wszystkich hoteli'),
     ('room_types.manage', 'Zarządzanie typami pokoi'),
     ('rooms.manage', 'Zarządzanie pokojami'),
+    ('guests.manage', 'Zarządzanie gośćmi'),
+    ('stays.manage',      'Zarządzanie pobytami'),
     ('users.manage',      'Zarządzanie użytkownikami i rolami');
 
 INSERT INTO role_permissions (role_id, permission_id)
@@ -39,12 +41,104 @@ FROM (VALUES
     ('ADMINISTRATOR', 'room_types.manage'),
     ('ADMINISTRATOR', 'rooms.manage'),
     ('ADMINISTRATOR', 'users.manage'),
+    ('ADMINISTRATOR', 'guests.manage'),
+    ('ADMINISTRATOR', 'stays.manage'),
     ('MANAGER',       'hotels.view'),
     ('MANAGER',       'room_types.manage'),
     ('MANAGER',       'rooms.manage'),
+    ('MANAGER',       'guests.manage'),
+    ('MANAGER',       'stays.manage'),
     ('RECEPCJA',      'hotels.view'),
+    ('RECEPCJA',      'guests.manage'),
+    ('RECEPCJA',      'stays.manage'),
     ('POKOJOWA',      'hotels.view'),
     ('TECHNIK',       'hotels.view')
 ) AS mapping (role_name, permission_code)
 JOIN identity.roles r ON r.normalized_name = mapping.role_name
 JOIN permissions p    ON p.code = mapping.permission_code;
+-- Rooms. Room types are looked up by hotel and name, so ids do not matter.
+INSERT INTO rooms (hotel_id, room_type_id, number, floor, cleaning_status, notes)
+SELECT h.id, rt.id, data.number, data.floor, data.cleaning_status, data.notes
+FROM (VALUES
+    ('Hotel Pod Lipami',  'Jednoosobowy',                   '101', 1, 'clean',     NULL),
+    ('Hotel Pod Lipami',  'Jednoosobowy',                   '102', 1, 'inspected', NULL),
+    ('Hotel Pod Lipami',  'Dwuosobowy standard',            '103', 1, 'dirty',     NULL),
+    ('Hotel Pod Lipami',  'Dwuosobowy standard',            '201', 2, 'clean',     'Widok na park'),
+    ('Hotel Pod Lipami',  'Dwuosobowy standard',            '202', 2, 'clean',     NULL),
+    ('Hotel Pod Lipami',  'Apartament rodzinny',            '301', 3, 'clean',     'Łóżeczko dla dziecka na życzenie'),
+    ('Hotel Morskie Oko', 'Dwuosobowy z widokiem na morze', '11',  1, 'clean',     NULL),
+    ('Hotel Morskie Oko', 'Dwuosobowy z widokiem na morze', '12',  1, 'dirty',     NULL),
+    ('Hotel Morskie Oko', 'Studio',                         '21',  2, 'clean',     NULL),
+    ('Hotel Pod Wawelem', 'Dwuosobowy standard',            '1',   0, 'clean',     NULL),
+    ('Hotel Pod Wawelem', 'Dwuosobowy standard',            '2',   0, 'in_progress', NULL)
+) AS data (hotel_name, room_type_name, number, floor, cleaning_status, notes)
+JOIN hotels h      ON h.name = data.hotel_name
+JOIN room_types rt ON rt.hotel_id = h.id AND rt.name = data.room_type_name;
+
+UPDATE rooms SET technical_status = 'needs_repair', notes = 'Cieknący kran w łazience'
+WHERE number = '202' AND hotel_id = (SELECT id FROM hotels WHERE name = 'Hotel Pod Lipami');
+
+-- Guests belong to a hotel. Children have no e-mail.
+INSERT INTO guests (hotel_id, first_name, last_name, email, phone)
+SELECT h.id, data.first_name, data.last_name, data.email, data.phone
+FROM (VALUES
+    ('Hotel Pod Lipami',  'Jan',       'Kowalski',   'jan.kowalski@example.com',   '+48 600 100 200'),
+    ('Hotel Pod Lipami',  'Maria',     'Wiśniewska', 'maria.wisniewska@example.com', '+48 600 300 400'),
+    ('Hotel Pod Lipami',  'Piotr',     'Zieliński',  'piotr.zielinski@example.com', NULL),
+    ('Hotel Pod Lipami',  'Katarzyna', 'Zielińska',  NULL,                          NULL),
+    ('Hotel Pod Lipami',  'Ola',       'Zielińska',  NULL,                          NULL),
+    ('Hotel Pod Lipami',  'Tomasz',    'Lewandowski','tomasz.lewandowski@example.com', '+48 600 500 600'),
+    ('Hotel Morskie Oko', 'Anna',      'Dąbrowska',  'anna.dabrowska@example.com', '+48 601 111 222'),
+    ('Hotel Morskie Oko', 'Jan',       'Kowalski',   'jan.kowalski@example.com',   '+48 600 100 200'),
+    ('Hotel Pod Wawelem', 'Ewa',       'Mazur',      'ewa.mazur@example.com',      NULL)
+) AS data (hotel_name, first_name, last_name, email, phone)
+JOIN hotels h ON h.name = data.hotel_name;
+
+-- Stays. Dates are relative to the day the database is created, so the demo
+-- always has a past, a current, a today's arrival and a future stay.
+-- Price is copied from the room type, as the application will do it.
+INSERT INTO stays (room_id, check_in_date, check_out_date, price_per_night, total_price,
+                   status, payment_status, check_in_token, checked_out_at, notes)
+SELECT r.id,
+       current_date + data.from_day,
+       current_date + data.to_day,
+       rt.price_per_night,
+       rt.price_per_night * (data.to_day - data.from_day),
+       data.status,
+       data.payment_status,
+       gen_random_uuid()::text,
+       CASE WHEN data.status = 'checked_out' THEN (current_date + data.to_day) + time '10:30' END,
+       data.notes
+FROM (VALUES
+    ('Hotel Pod Lipami',  '101', -6, -3, 'checked_out', 'paid',   NULL),
+    ('Hotel Pod Lipami',  '103', -2,  2, 'checked_in',  'paid',   NULL),
+    ('Hotel Pod Lipami',  '301', -1,  4, 'checked_in',  'unpaid', 'Rodzina z dzieckiem'),
+    ('Hotel Pod Lipami',  '201',  0,  3, 'expected',    'unpaid', 'Przyjazd ok. 18:00'),
+    ('Hotel Pod Lipami',  '102',  5,  7, 'expected',    'unpaid', NULL),
+    ('Hotel Pod Lipami',  '201',  4,  6, 'cancelled',   'not_required', 'Anulowane telefonicznie'),
+    ('Hotel Morskie Oko', '11',  -1,  3, 'checked_in',  'paid',   NULL),
+    ('Hotel Pod Wawelem', '1',    2,  5, 'expected',    'unpaid', NULL)
+) AS data (hotel_name, room_number, from_day, to_day, status, payment_status, notes)
+JOIN hotels h      ON h.name = data.hotel_name
+JOIN rooms r       ON r.hotel_id = h.id AND r.number = data.room_number
+JOIN room_types rt ON rt.id = r.room_type_id;
+
+-- Guests of each stay; the first one listed is the primary guest.
+INSERT INTO stay_guests (stay_id, guest_id, is_primary)
+SELECT s.id, g.id, data.is_primary
+FROM (VALUES
+    ('Hotel Pod Lipami',  '101', -6, 'Jan',       'Kowalski',    true),
+    ('Hotel Pod Lipami',  '103', -2, 'Maria',     'Wiśniewska',  true),
+    ('Hotel Pod Lipami',  '301', -1, 'Piotr',     'Zieliński',   true),
+    ('Hotel Pod Lipami',  '301', -1, 'Katarzyna', 'Zielińska',   false),
+    ('Hotel Pod Lipami',  '301', -1, 'Ola',       'Zielińska',   false),
+    ('Hotel Pod Lipami',  '201',  0, 'Tomasz',    'Lewandowski', true),
+    ('Hotel Pod Lipami',  '102',  5, 'Jan',       'Kowalski',    true),
+    ('Hotel Pod Lipami',  '201',  4, 'Maria',     'Wiśniewska',  true),
+    ('Hotel Morskie Oko', '11',  -1, 'Anna',      'Dąbrowska',   true),
+    ('Hotel Pod Wawelem', '1',    2, 'Ewa',       'Mazur',       true)
+) AS data (hotel_name, room_number, from_day, first_name, last_name, is_primary)
+JOIN hotels h ON h.name = data.hotel_name
+JOIN rooms r  ON r.hotel_id = h.id AND r.number = data.room_number
+JOIN stays s  ON s.room_id = r.id AND s.check_in_date = current_date + data.from_day
+JOIN guests g ON g.hotel_id = h.id AND g.first_name = data.first_name AND g.last_name = data.last_name;

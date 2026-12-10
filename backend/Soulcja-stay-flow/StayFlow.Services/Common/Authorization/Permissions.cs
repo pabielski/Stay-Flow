@@ -12,6 +12,9 @@ public static class Permissions
     public const string RoomTypesManage = "room_types.manage";
     public const string UsersManage = "users.manage";
     public const string RoomsManage = "rooms.manage";
+    public const string GuestsManage = "guests.manage";
+    public const string StaysManage = "stays.manage";
+
 
     public static readonly string[] All =
     {
@@ -20,6 +23,8 @@ public static class Permissions
         HotelsAll,
         RoomTypesManage,
         UsersManage,
-        RoomsManage
+        RoomsManage,
+        GuestsManage,
+        StaysManage
     };
 }

@@ -1,11 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StayFlow.Services.Features.Auth.Commands;
+using StayFlow.Services.Features.Guests.Commands;
+using StayFlow.Services.Features.Guests.Queries;
 using StayFlow.Services.Features.Hotels.Commands;
 using StayFlow.Services.Features.Hotels.Queries;
 using StayFlow.Services.Features.Rooms.Commands;
 using StayFlow.Services.Features.Rooms.Queries;
 using StayFlow.Services.Features.RoomTypes.Commands;
 using StayFlow.Services.Features.RoomTypes.Queries;
+using StayFlow.Services.Features.Stays.Commands;
+using StayFlow.Services.Features.Stays.Queries;
 using StayFlow.Services.Features.Users.Commands;
 using StayFlow.Services.Features.Users.Queries;
 
@@ -40,6 +44,18 @@ public static class DependencyInjection
         services.AddScoped<CreateRoomHandler>();
         services.AddScoped<UpdateRoomHandler>();
         services.AddScoped<DeactivateRoomHandler>();
+
+        // Guests
+        services.AddScoped<CreateGuestHandler>();
+        services.AddScoped<UpdateGuestHandler>();
+        services.AddScoped<GetGuestsHandler>();
+
+        //Stays
+        services.AddScoped<CreateStayHandler>();
+        services.AddScoped<CheckInStayHandler>();
+        services.AddScoped<CheckOutStayHandler>();
+        services.AddScoped<CancelStayHandler>();
+        services.AddScoped<GetStaysHandler>();
 
         return services;
     }

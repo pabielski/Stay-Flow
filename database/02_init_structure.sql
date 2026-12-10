@@ -1,3 +1,6 @@
+-- Needed by ex_stays_room_no_overlap: combines "=" on room_id with "&&" on date ranges.
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
 CREATE TABLE hotels (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name           varchar(200) NOT NULL,
@@ -132,16 +135,25 @@ CREATE TABLE document_templates (
 
 CREATE TABLE guests (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    hotel_id    bigint       NOT NULL,
     first_name  varchar(100) NOT NULL,
     last_name   varchar(100) NOT NULL,
-    email       varchar(254) NOT NULL,
+    email       varchar(254),
     phone       varchar(30),
     created_at  timestamptz  NOT NULL DEFAULT now(),
     updated_at  timestamptz  NOT NULL DEFAULT now(),
 
-    CONSTRAINT uq_guests_email UNIQUE (email),
+    CONSTRAINT fk_guests_hotels FOREIGN KEY (hotel_id)
+        REFERENCES hotels (id) ON DELETE RESTRICT,
     CONSTRAINT ck_guests_email_lowercase CHECK (email = lower(email))
 );
+
+CREATE INDEX ix_guests_hotel_id ON guests (hotel_id);
+
+-- E-mail is optional (children, walk-in guests); unique per hotel only when given.
+CREATE UNIQUE INDEX uq_guests_hotel_email
+    ON guests (hotel_id, email)
+    WHERE email IS NOT NULL;
 
 CREATE TABLE stays (
     id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -173,6 +185,17 @@ CREATE TABLE stays (
 );
 
 CREATE INDEX ix_stays_room_id ON stays (room_id);
+CREATE INDEX ix_stays_check_in_date ON stays (check_in_date);
+
+-- A room cannot have two overlapping stays, even with concurrent inserts.
+-- '[)' excludes the check-out day, so check-out and check-in on the same day do not conflict.
+ALTER TABLE stays
+    ADD CONSTRAINT ex_stays_room_no_overlap
+    EXCLUDE USING gist (
+        room_id WITH =,
+        daterange(check_in_date, check_out_date, '[)') WITH &&
+    )
+    WHERE (status <> 'cancelled');
 
 CREATE TABLE stay_guests (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -200,7 +223,7 @@ CREATE TABLE online_check_ins (
     completed_at            timestamptz NOT NULL DEFAULT now(),
     method                  varchar(20) NOT NULL DEFAULT 'online',
     completed_by_user_id    bigint,
-    terms_page_id           bigint      NOT NULL,
+    terms_page_id           bigint,
     estimated_arrival_time  time,
     guest_notes             text,
     staff_notes             text,
@@ -220,7 +243,10 @@ CREATE TABLE online_check_ins (
             (method = 'online' AND completed_by_user_id IS NULL)
             OR
             (method = 'manual' AND completed_by_user_id IS NOT NULL)
-        )
+        ),
+    -- Online check-in must point to the accepted terms; manual check-in uses paper terms.
+    CONSTRAINT ck_online_check_ins_terms
+        CHECK (method = 'manual' OR terms_page_id IS NOT NULL)
 );
 
 CREATE INDEX ix_online_check_ins_completed_by_user_id ON online_check_ins (completed_by_user_id);

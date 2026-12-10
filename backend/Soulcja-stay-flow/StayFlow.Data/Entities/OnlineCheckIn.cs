@@ -15,7 +15,7 @@ public partial class OnlineCheckIn
 
     public long? CompletedByUserId { get; set; }
 
-    public long TermsPageId { get; set; }
+    public long? TermsPageId { get; set; }
 
     public TimeOnly? EstimatedArrivalTime { get; set; }
 
@@ -27,5 +27,5 @@ public partial class OnlineCheckIn
 
     public virtual Stay Stay { get; set; } = null!;
 
-    public virtual ContentPage TermsPage { get; set; } = null!;
+    public virtual ContentPage? TermsPage { get; set; }
 }

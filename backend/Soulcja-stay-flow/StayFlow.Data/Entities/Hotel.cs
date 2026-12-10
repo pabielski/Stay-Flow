@@ -31,6 +31,8 @@ public partial class Hotel
 
     public virtual ICollection<DocumentTemplate> DocumentTemplates { get; set; } = new List<DocumentTemplate>();
 
+    public virtual ICollection<Guest> Guests { get; set; } = new List<Guest>();
+
     public virtual ICollection<Issue> Issues { get; set; } = new List<Issue>();
 
     public virtual ICollection<RoomType> RoomTypes { get; set; } = new List<RoomType>();

@@ -50,6 +50,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             title = "Brak uprawnień";
             detail = exception.Message;
         }
+        else
         {
             _logger.LogError(exception, "Nieobsłużony wyjątek");
             status = StatusCodes.Status500InternalServerError;

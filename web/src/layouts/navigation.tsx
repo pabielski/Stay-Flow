@@ -5,7 +5,8 @@ import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
 import HotelIcon from "@mui/icons-material/Hotel";
 import PeopleIcon from "@mui/icons-material/People";
 import { Permissions } from "../features/users/permissions";
-
+import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
+import EventNoteIcon from "@mui/icons-material/EventNote";
 export type NavigationItem = {
   label: string;
   path: string;
@@ -33,5 +34,17 @@ export const navigationItems: NavigationItem[] = [
     path: "/users",
     icon: <PeopleIcon />,
     permission: Permissions.UsersManage,
+  },
+  {
+    label: "Rezerwacje",
+    path: "/stays",
+    icon: <EventNoteIcon />,
+    permission: Permissions.StaysManage,
+  },
+  {
+    label: "Goście",
+    path: "/guests",
+    icon: <PeopleAltIcon />,
+    permission: Permissions.GuestsManage,
   },
 ];

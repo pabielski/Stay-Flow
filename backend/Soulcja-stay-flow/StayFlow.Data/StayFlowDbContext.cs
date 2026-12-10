@@ -56,6 +56,8 @@ public partial class StayFlowDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("btree_gist");
+
         modelBuilder.Entity<ChecklistTemplate>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("checklist_templates_pkey");
@@ -205,7 +207,11 @@ public partial class StayFlowDbContext : DbContext
 
             entity.ToTable("guests");
 
-            entity.HasIndex(e => e.Email, "uq_guests_email").IsUnique();
+            entity.HasIndex(e => e.HotelId, "ix_guests_hotel_id");
+
+            entity.HasIndex(e => new { e.HotelId, e.Email }, "uq_guests_hotel_email")
+                .IsUnique()
+                .HasFilter("(email IS NOT NULL)");
 
             entity.Property(e => e.Id)
                 .UseIdentityAlwaysColumn()
@@ -219,6 +225,7 @@ public partial class StayFlowDbContext : DbContext
             entity.Property(e => e.FirstName)
                 .HasMaxLength(100)
                 .HasColumnName("first_name");
+            entity.Property(e => e.HotelId).HasColumnName("hotel_id");
             entity.Property(e => e.LastName)
                 .HasMaxLength(100)
                 .HasColumnName("last_name");
@@ -228,6 +235,11 @@ public partial class StayFlowDbContext : DbContext
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnName("updated_at");
+
+            entity.HasOne(d => d.Hotel).WithMany(p => p.Guests)
+                .HasForeignKey(d => d.HotelId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_guests_hotels");
         });
 
         modelBuilder.Entity<Hotel>(entity =>
@@ -796,6 +808,8 @@ public partial class StayFlowDbContext : DbContext
             entity.HasKey(e => e.Id).HasName("stays_pkey");
 
             entity.ToTable("stays");
+
+            entity.HasIndex(e => e.CheckInDate, "ix_stays_check_in_date");
 
             entity.HasIndex(e => e.RoomId, "ix_stays_room_id");
 

@@ -1,0 +1,49 @@
+import { apiFetch } from "../../../lib/http";
+import type { CreateStayRequest, Stay, StayFilters } from "../types/stay";
+
+export const stayKeys = {
+  all: ["stays"] as const,
+  list: (hotelId: number, filters: StayFilters) =>
+    ["stays", hotelId, filters] as const,
+};
+
+export function getStays(
+  hotelId: number,
+  filters: StayFilters,
+): Promise<Stay[]> {
+  const params = new URLSearchParams();
+  if (filters.status !== null) {
+    params.set("status", filters.status);
+  }
+  if (filters.from !== null) {
+    params.set("from", filters.from);
+  }
+  if (filters.to !== null) {
+    params.set("to", filters.to);
+  }
+
+  const queryString = params.toString();
+  if (queryString === "") {
+    return apiFetch<Stay[]>(`/api/hotels/${hotelId}/stays`);
+  }
+  return apiFetch<Stay[]>(`/api/hotels/${hotelId}/stays?${queryString}`);
+}
+
+export function createStay(request: CreateStayRequest): Promise<Stay> {
+  return apiFetch<Stay>("/api/stays", {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
+}
+
+export function checkInStay(id: number): Promise<void> {
+  return apiFetch<void>(`/api/stays/${id}/check-in`, { method: "POST" });
+}
+
+export function checkOutStay(id: number): Promise<void> {
+  return apiFetch<void>(`/api/stays/${id}/check-out`, { method: "POST" });
+}
+
+export function cancelStay(id: number): Promise<void> {
+  return apiFetch<void>(`/api/stays/${id}/cancel`, { method: "POST" });
+}

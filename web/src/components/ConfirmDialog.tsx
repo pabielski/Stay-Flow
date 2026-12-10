@@ -41,7 +41,7 @@ export function ConfirmDialog({
         <DialogContentText>{message}</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Anuluj</Button>
+        <Button onClick={onClose}>Zamknij</Button>
         <Button
           color="error"
           variant="contained"

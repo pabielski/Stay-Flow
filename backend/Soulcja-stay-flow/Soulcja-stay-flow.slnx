@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="StayFlow.Api/StayFlow.Api.csproj" />
   <Project Path="StayFlow.Data/StayFlow.Data.csproj" />
+  <Project Path="StayFlow.Services.Tests/StayFlow.Services.Tests.csproj" Id="ca832354-fa10-4793-9728-8d191d36237b" />
   <Project Path="StayFlow.Services/StayFlow.Services.csproj" />
 </Solution>

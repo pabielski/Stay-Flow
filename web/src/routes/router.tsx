@@ -10,6 +10,8 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { PermissionRoute } from "./PermissionRoute";
 import { Permissions } from "../features/users/permissions";
 import { RoomsPage } from "../pages/RoomsPage";
+import { GuestsPage } from "../pages/GuestsPage";
+import { StaysPage } from "../pages/StaysPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -32,6 +34,14 @@ export const router = createBrowserRouter([
             children: [{ path: "users", element: <UsersPage /> }],
           },
           { path: "*", element: <NotFoundPage /> },
+          {
+            element: <PermissionRoute permission={Permissions.GuestsManage} />,
+            children: [{ path: "guests", element: <GuestsPage /> }],
+          },
+          {
+            element: <PermissionRoute permission={Permissions.StaysManage} />,
+            children: [{ path: "stays", element: <StaysPage /> }],
+          },
         ],
       },
     ],
