@@ -1,3 +1,5 @@
+import type { Guest } from "../../guests/types/guest";
+
 export type StayStatus =
   "expected" | "checked_in" | "checked_out" | "cancelled";
 
@@ -7,8 +9,7 @@ export type Stay = {
   id: number;
   roomId: number;
   roomNumber: string;
-  primaryGuestId: number;
-  primaryGuestName: string;
+  primaryGuest: Guest;
   checkInDate: string;
   checkOutDate: string;
   pricePerNight: number;
@@ -33,3 +34,4 @@ export type StayFilters = {
 };
 
 export type StayAction = "check-in" | "check-out" | "cancel";
+export type UpdateStayRequest = CreateStayRequest;

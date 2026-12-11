@@ -9,6 +9,7 @@ export function useCheckOutStay() {
     mutationFn: checkOutStay,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: stayKeys.all });
+      // Check-out marks the room as dirty.
       queryClient.invalidateQueries({ queryKey: roomKeys.all });
     },
   });

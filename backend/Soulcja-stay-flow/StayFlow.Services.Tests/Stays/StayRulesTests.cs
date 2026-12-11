@@ -17,6 +17,23 @@ public class StayRulesTests
             Room = new Room { TechnicalStatus = "operational" },
         };
     }
+    private static void Update(
+        Stay stay,
+        DateOnly today,
+        long? roomId = null,
+        long? guestId = null,
+        DateOnly? checkInDate = null,
+        DateOnly? checkOutDate = null)
+    {
+        StayRules.EnsureCanUpdate(
+            stay,
+            currentGuestId: 1,
+            newRoomId: roomId ?? stay.RoomId,
+            newGuestId: guestId ?? 1,
+            newCheckInDate: checkInDate ?? stay.CheckInDate,
+            newCheckOutDate: checkOutDate ?? stay.CheckOutDate,
+            today: today);
+    }
 
     // Check in 
 
@@ -116,5 +133,126 @@ public class StayRulesTests
                 checkInDate: today.AddDays(-2),
                 checkOutDate: today,
                 today: today));
+    }
+    [Fact]
+    public void GetActualCheckOutDate_EarlyDeparture_ReturnsToday()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        DateOnly result = StayRules.GetActualCheckOutDate(stay, today: new DateOnly(2026, 12, 12));
+
+        Assert.Equal(new DateOnly(2026, 12, 12), result);
+    }
+
+    [Fact]
+    public void GetActualCheckOutDate_DepartureOnArrivalDay_ReturnsOneNightLater()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        DateOnly result = StayRules.GetActualCheckOutDate(stay, today: new DateOnly(2026, 12, 10));
+
+        Assert.Equal(new DateOnly(2026, 12, 11), result);
+    }
+
+    [Fact]
+    public void GetActualCheckOutDate_OnTime_KeepsBookedDate()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        DateOnly result = StayRules.GetActualCheckOutDate(stay, today: new DateOnly(2026, 12, 13));
+
+        Assert.Equal(new DateOnly(2026, 12, 13), result);
+    }
+
+    [Fact]
+    public void GetActualCheckOutDate_LateCheckOut_KeepsBookedDate()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        DateOnly result = StayRules.GetActualCheckOutDate(stay, today: new DateOnly(2026, 12, 15));
+
+        Assert.Equal(new DateOnly(2026, 12, 13), result);
+    }
+
+
+    // Update 
+
+    [Fact]
+    public void EnsureCanUpdate_ExpectedStay_AllFieldsChanged_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.Expected);
+
+        Update(stay, today: new DateOnly(2026, 12, 5),
+            roomId: 2, guestId: 2,
+            checkInDate: new DateOnly(2026, 12, 11), checkOutDate: new DateOnly(2026, 12, 15));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_ExtendCheckOut_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Update(stay, today: new DateOnly(2026, 12, 11), checkOutDate: new DateOnly(2026, 12, 15));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_CheckOutToday_ThrowsValidation()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Assert.Throws<ValidationException>(() =>
+            Update(stay, today: new DateOnly(2026, 12, 11), checkOutDate: new DateOnly(2026, 12, 11)));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_ChangeCheckIn_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Assert.Throws<ConflictException>(() =>
+            Update(stay, today: new DateOnly(2026, 12, 11), checkInDate: new DateOnly(2026, 12, 9)));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_ChangeGuest_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Assert.Throws<ConflictException>(() =>
+            Update(stay, today: new DateOnly(2026, 12, 11), guestId: 2));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_ChangeRoomOnArrivalDay_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Update(stay, today: new DateOnly(2026, 12, 10), roomId: 2);
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedInStay_ChangeRoomAfterArrivalDay_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+
+        Assert.Throws<ConflictException>(() =>
+            Update(stay, today: new DateOnly(2026, 12, 11), roomId: 2));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CheckedOutStay_NotesOnly_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.CheckedOut);
+
+        Update(stay, today: new DateOnly(2026, 12, 20));
+    }
+
+    [Fact]
+    public void EnsureCanUpdate_CancelledStay_ChangeDates_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.Cancelled);
+
+        Assert.Throws<ConflictException>(() =>
+            Update(stay, today: new DateOnly(2026, 12, 5), checkOutDate: new DateOnly(2026, 12, 14)));
     }
 }

@@ -34,6 +34,18 @@ public class CheckOutStayHandler
 
         StayRules.EnsureCanCheckOut(stay);
 
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        DateOnly actualCheckOutDate = StayRules.GetActualCheckOutDate(stay, today);
+
+        if (actualCheckOutDate != stay.CheckOutDate)
+        {
+            stay.CheckOutDate = actualCheckOutDate;
+            stay.TotalPrice = StayPriceCalculator.CalculateTotal(
+                stay.CheckInDate,
+                stay.CheckOutDate,
+                stay.PricePerNight);
+        }
+
         stay.Status = StayStatuses.CheckedOut;
 
         stay.CheckedOutAt = DateTime.UtcNow;

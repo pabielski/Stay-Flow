@@ -18,6 +18,7 @@ import EventBusyIcon from "@mui/icons-material/EventBusy";
 import { formatDate } from "../../../lib/dates";
 import { paymentStatuses, stayStatuses } from "../stayStatuses";
 import type { Stay } from "../types/stay";
+import EditIcon from "@mui/icons-material/Edit";
 
 type StaysListProps = {
   stays: Stay[];
@@ -26,6 +27,7 @@ type StaysListProps = {
   onCheckIn: (stay: Stay) => void;
   onCheckOut: (stay: Stay) => void;
   onCancel: (stay: Stay) => void;
+  onEdit: (stay: Stay) => void;
 };
 
 export function StaysList({
@@ -35,6 +37,7 @@ export function StaysList({
   onCheckIn,
   onCheckOut,
   onCancel,
+  onEdit,
 }: StaysListProps) {
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
@@ -70,7 +73,9 @@ export function StaysList({
             return (
               <TableRow key={stay.id}>
                 <TableCell>{stay.roomNumber}</TableCell>
-                <TableCell>{stay.primaryGuestName}</TableCell>
+                <TableCell>
+                  {stay.primaryGuest.firstName} {stay.primaryGuest.lastName}
+                </TableCell>
                 <TableCell>{formatDate(stay.checkInDate)}</TableCell>
                 <TableCell>{formatDate(stay.checkOutDate)}</TableCell>
                 <TableCell align="right">
@@ -94,7 +99,16 @@ export function StaysList({
                     variant="outlined"
                   />
                 </TableCell>
+
                 <TableCell align="right">
+                  <Tooltip title="Edytuj">
+                    <IconButton
+                      aria-label={`Edytuj rezerwację pokoju ${stay.roomNumber}`}
+                      onClick={() => onEdit(stay)}
+                    >
+                      <EditIcon />
+                    </IconButton>
+                  </Tooltip>
                   {stay.status === "expected" && (
                     <>
                       <Tooltip title="Zamelduj">

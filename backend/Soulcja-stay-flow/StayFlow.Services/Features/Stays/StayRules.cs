@@ -59,4 +59,72 @@ public static class StayRules
             throw new ConflictException("Można anulować tylko pobyt oczekujący na przyjazd.");
         }
     }
+    public static DateOnly GetActualCheckOutDate(Stay stay, DateOnly today)
+    {
+        if (today >= stay.CheckOutDate)
+        {
+            return stay.CheckOutDate;
+        }
+
+        DateOnly minimumCheckOutDate = stay.CheckInDate.AddDays(1);
+        if (today < minimumCheckOutDate)
+        {
+            return minimumCheckOutDate;
+        }
+
+        return today;
+    }
+    public static void EnsureCanUpdate(
+        Stay stay,
+        long currentGuestId,
+        long newRoomId,
+        long newGuestId,
+        DateOnly newCheckInDate,
+        DateOnly newCheckOutDate,
+        DateOnly today)
+    {
+        bool roomChanged = newRoomId != stay.RoomId;
+        bool guestChanged = newGuestId != currentGuestId;
+        bool checkInChanged = newCheckInDate != stay.CheckInDate;
+        bool checkOutChanged = newCheckOutDate != stay.CheckOutDate;
+
+        if (stay.Status == StayStatuses.Expected)
+        {
+            if (checkInChanged || checkOutChanged)
+            {
+                EnsureValidDatesForNewStay(newCheckInDate, newCheckOutDate, today);
+            }
+            return;
+        }
+
+        if (stay.Status == StayStatuses.CheckedIn)
+        {
+            if (guestChanged)
+            {
+                throw new ConflictException("Nie można zmienić gościa w zameldowanym pobycie.");
+            }
+
+            if (checkInChanged)
+            {
+                throw new ConflictException("Nie można zmienić daty przyjazdu w zameldowanym pobycie.");
+            }
+
+            if (roomChanged && stay.CheckInDate != today)
+            {
+                throw new ConflictException("Pokój zameldowanego gościa można zmienić tylko w dniu przyjazdu.");
+            }
+
+            if (checkOutChanged && newCheckOutDate <= today)
+            {
+                throw new ValidationException(
+                    "Nowa data wyjazdu musi być późniejsza niż dzisiejsza. Jeśli gość wyjeżdża dziś, użyj wymeldowania.");
+            }
+            return;
+        }
+
+        if (roomChanged || guestChanged || checkInChanged || checkOutChanged)
+        {
+            throw new ConflictException("W zakończonym lub anulowanym pobycie można zmienić tylko uwagi.");
+        }
+    }
 }

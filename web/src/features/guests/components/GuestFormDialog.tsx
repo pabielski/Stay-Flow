@@ -21,6 +21,7 @@ type GuestFormDialogProps = {
   hotelId: number | null;
   guest: Guest | null; // null = create mode
   onClose: () => void;
+  onCreated?: (guest: Guest) => void;
 };
 
 const emptyValues: GuestFormValues = {
@@ -56,6 +57,7 @@ export function GuestFormDialog({
   hotelId,
   guest,
   onClose,
+  onCreated,
 }: GuestFormDialogProps) {
   const isEdit = guest !== null;
   const createGuest = useCreateGuest();
@@ -90,7 +92,17 @@ export function GuestFormDialog({
     if (hotelId === null) {
       return;
     }
-    createGuest.mutate({ ...request, hotelId }, { onSuccess: handleClose });
+    createGuest.mutate(
+      { ...request, hotelId },
+      {
+        onSuccess: (createdGuest) => {
+          if (onCreated) {
+            onCreated(createdGuest);
+          }
+          handleClose();
+        },
+      },
+    );
   }
 
   return (

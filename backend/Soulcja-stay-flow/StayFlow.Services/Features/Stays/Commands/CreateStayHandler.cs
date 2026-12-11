@@ -22,52 +22,20 @@ public class CreateStayHandler
 
     public async Task<StayDto> HandleAsync(CreateStayRequest request)
     {
-        var room = await _db.Rooms
-            .Include(r => r.RoomType)
-            .Include(r => r.Hotel)
-            .FirstOrDefaultAsync(r => r.Id == request.RoomId);
+        var room = await StayCommandHelper.GetBookableRoomAsync(_db, _currentUser, request.RoomId);
 
-        if (room == null)
-        {
-            throw new ValidationException("Wybrany pokój nie istnieje.");
-        }
-
-        if (!_currentUser.CanAccessHotel(room.HotelId))
-        {
-            throw new ValidationException("Wybrany pokój nie istnieje.");
-        }
-
-        if (!room.IsActive || !room.Hotel.IsActive)
-        {
-            throw new ValidationException("Wybrany pokój jest nieaktywny.");
-        }
-
-        if (room.TechnicalStatus == "out_of_order")
-        {
-            throw new ValidationException("Pokój jest wyłączony z użytku i nie można go zarezerwować.");
-        }
-
-        var guest = await _db.Guests
-            .FirstOrDefaultAsync(g => g.Id == request.GuestId && g.HotelId == room.HotelId);
-
-        if (guest == null)
-        {
-            throw new ValidationException("Wybrany gość nie istnieje w tym hotelu.");
-        }
+        var guest = await StayCommandHelper.GetHotelGuestAsync(_db, guestId: request.GuestId, hotelId: room.HotelId);
 
         var today = DateOnly.FromDateTime(DateTime.Now);
         StayRules.EnsureValidDatesForNewStay(request.CheckInDate, request.CheckOutDate, today);
 
-        bool roomIsTaken = await _db.Stays.AnyAsync(s =>
-            s.RoomId == room.Id
-            && s.Status != StayStatuses.Cancelled
-            && s.CheckInDate < request.CheckOutDate
-            && request.CheckInDate < s.CheckOutDate);
+        await StayCommandHelper.EnsureRoomIsFreeAsync(
+       _db,
+       roomId: room.Id,
+       checkInDate: request.CheckInDate,
+       checkOutDate: request.CheckOutDate,
+       excludeStayId: null);
 
-        if (roomIsTaken)
-        {
-            throw new ConflictException("Pokój jest już zarezerwowany w wybranym terminie.");
-        }
 
         var stay = new Stay
         {
@@ -93,18 +61,8 @@ public class CreateStayHandler
 
         _db.Stays.Add(stay);
 
-        try
-        {
-            await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
-        {
-            SqlState: PostgresErrorCodes.ExclusionViolation,
-            ConstraintName: "ex_stays_room_no_overlap"
-        })
-        {
-            throw new ConflictException("Pokój jest już zarezerwowany w wybranym terminie.");
-        }
+        await StayCommandHelper.SaveAsync(_db);
+
 
         return stay.ToDto();
     }

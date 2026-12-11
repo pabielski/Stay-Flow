@@ -16,14 +16,16 @@ public class StaysController : ControllerBase
     private readonly CheckOutStayHandler _checkOutStay;
     private readonly CancelStayHandler _cancelStay;
     private readonly GetStaysHandler _getStays;
+    private readonly UpdateStayHandler _updateStay;
 
-    public StaysController(CreateStayHandler createStay, CheckInStayHandler checkInStay, CheckOutStayHandler checkOutStay, CancelStayHandler cancelStay, GetStaysHandler getStays)
+    public StaysController(CreateStayHandler createStay, CheckInStayHandler checkInStay, CheckOutStayHandler checkOutStay, CancelStayHandler cancelStay, GetStaysHandler getStays, UpdateStayHandler updateStay)
     {
         _createStay = createStay;
         _checkInStay = checkInStay;
         _checkOutStay = checkOutStay;
         _cancelStay = cancelStay;
         _getStays = getStays;
+        _updateStay = updateStay;
     }
 
     [HttpGet("hotels/{hotelId}/stays")]
@@ -42,6 +44,13 @@ public class StaysController : ControllerBase
     {
         var stay = await _createStay.HandleAsync(request);
         return StatusCode(StatusCodes.Status201Created, stay);
+    }
+
+    [HttpPut("stays/{id}")]
+    public async Task<IActionResult> Update(long id, UpdateStayRequest request)
+    {
+        await _updateStay.HandleAsync(id, request);
+        return NoContent();
     }
 
     [HttpPost("stays/{id}/check-in")]

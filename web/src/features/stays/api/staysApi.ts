@@ -1,5 +1,10 @@
 import { apiFetch } from "../../../lib/http";
-import type { CreateStayRequest, Stay, StayFilters } from "../types/stay";
+import type {
+  CreateStayRequest,
+  Stay,
+  StayFilters,
+  UpdateStayRequest,
+} from "../types/stay";
 
 export const stayKeys = {
   all: ["stays"] as const,
@@ -35,7 +40,15 @@ export function createStay(request: CreateStayRequest): Promise<Stay> {
     body: JSON.stringify(request),
   });
 }
-
+export function updateStay(
+  id: number,
+  request: UpdateStayRequest,
+): Promise<void> {
+  return apiFetch<void>(`/api/stays/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(request),
+  });
+}
 export function checkInStay(id: number): Promise<void> {
   return apiFetch<void>(`/api/stays/${id}/check-in`, { method: "POST" });
 }

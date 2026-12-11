@@ -56,7 +56,7 @@ public static class DependencyInjection
         services.AddScoped<CheckOutStayHandler>();
         services.AddScoped<CancelStayHandler>();
         services.AddScoped<GetStaysHandler>();
-
+        services.AddScoped<UpdateStayHandler>();
         return services;
     }
 }

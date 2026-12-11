@@ -1,4 +1,5 @@
 ﻿using StayFlow.Data.Entities;
+using StayFlow.Services.Features.Guests;
 using StayFlow.Services.Features.Stays.Dtos;
 
 namespace StayFlow.Services.Features.Stays;
@@ -14,8 +15,7 @@ public static class StayMappings
             Id = stay.Id,
             RoomId = stay.RoomId,
             RoomNumber = stay.Room.Number,
-            PrimaryGuestId = primaryGuest.Id,
-            PrimaryGuestName = primaryGuest.FirstName + " " + primaryGuest.LastName,
+            PrimaryGuest = primaryGuest.ToDto(),
             CheckInDate = stay.CheckInDate,
             CheckOutDate = stay.CheckOutDate,
             PricePerNight = stay.PricePerNight,
