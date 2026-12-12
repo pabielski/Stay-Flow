@@ -11,7 +11,7 @@ public partial class HousekeepingTask
 
     public long? StayId { get; set; }
 
-    public long ChecklistTemplateId { get; set; }
+    public long? ChecklistTemplateId { get; set; }
 
     public string TaskType { get; set; } = null!;
 
@@ -39,7 +39,7 @@ public partial class HousekeepingTask
 
     public DateTime UpdatedAt { get; set; }
 
-    public virtual ChecklistTemplate ChecklistTemplate { get; set; } = null!;
+    public virtual ChecklistTemplate? ChecklistTemplate { get; set; }
 
     public virtual ICollection<HousekeepingTaskChecklistItem> HousekeepingTaskChecklistItems { get; set; } = new List<HousekeepingTaskChecklistItem>();
 

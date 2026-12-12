@@ -30,7 +30,9 @@ INSERT INTO permissions (code, description) VALUES
     ('rooms.manage', 'Zarządzanie pokojami'),
     ('guests.manage', 'Zarządzanie gośćmi'),
     ('stays.manage',      'Zarządzanie pobytami'),
-    ('users.manage',      'Zarządzanie użytkownikami i rolami');
+    ('users.manage',      'Zarządzanie użytkownikami i rolami'),
+    ('housekeeping.work',   'Wykonywanie zadań sprzątania'),
+    ('housekeeping.manage', 'Przydzielanie i kontrola zadań sprzątania');
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
@@ -43,15 +45,19 @@ FROM (VALUES
     ('ADMINISTRATOR', 'users.manage'),
     ('ADMINISTRATOR', 'guests.manage'),
     ('ADMINISTRATOR', 'stays.manage'),
+    ('ADMINISTRATOR', 'housekeeping.work'),
+    ('ADMINISTRATOR', 'housekeeping.manage'),
     ('MANAGER',       'hotels.view'),
     ('MANAGER',       'room_types.manage'),
     ('MANAGER',       'rooms.manage'),
     ('MANAGER',       'guests.manage'),
     ('MANAGER',       'stays.manage'),
+    ('MANAGER',       'housekeeping.manage'),
     ('RECEPCJA',      'hotels.view'),
     ('RECEPCJA',      'guests.manage'),
     ('RECEPCJA',      'stays.manage'),
     ('POKOJOWA',      'hotels.view'),
+    ('POKOJOWA',      'housekeeping.work'),
     ('TECHNIK',       'hotels.view')
 ) AS mapping (role_name, permission_code)
 JOIN identity.roles r ON r.normalized_name = mapping.role_name
@@ -142,3 +148,22 @@ JOIN hotels h ON h.name = data.hotel_name
 JOIN rooms r  ON r.hotel_id = h.id AND r.number = data.room_number
 JOIN stays s  ON s.room_id = r.id AND s.check_in_date = current_date + data.from_day
 JOIN guests g ON g.hotel_id = h.id AND g.first_name = data.first_name AND g.last_name = data.last_name;
+
+-- One departure checklist per hotel. Hotels are not listed by name, so it works for any number of hotels.
+INSERT INTO checklist_templates (hotel_id, name, task_type)
+SELECT id, 'Sprzątanie po wyjeździe gościa', 'departure'
+FROM hotels;
+
+INSERT INTO checklist_template_items (template_id, position, description, is_required)
+SELECT t.id, item.position, item.description, item.is_required
+FROM checklist_templates t
+CROSS JOIN (VALUES
+    (1, 'Wymiana pościeli i ręczników',           true),
+    (2, 'Czyszczenie łazienki i toalety',         true),
+    (3, 'Odkurzenie i umycie podłogi',            true),
+    (4, 'Uzupełnienie kosmetyków i papieru',      true),
+    (5, 'Wyniesienie śmieci',                     true),
+    (6, 'Sprawdzenie i uzupełnienie minibaru',    false),
+    (7, 'Wywietrzenie pokoju',                    false)
+) AS item (position, description, is_required)
+WHERE t.task_type = 'departure';

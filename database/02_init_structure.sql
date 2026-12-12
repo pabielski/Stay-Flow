@@ -289,7 +289,7 @@ CREATE TABLE housekeeping_tasks (
     id                     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     room_id                bigint      NOT NULL,
     stay_id                bigint,
-    checklist_template_id  bigint      NOT NULL,
+    checklist_template_id  bigint,
     task_type              varchar(20) NOT NULL,
     status                 varchar(20) NOT NULL DEFAULT 'pending',
     scheduled_date         date        NOT NULL,

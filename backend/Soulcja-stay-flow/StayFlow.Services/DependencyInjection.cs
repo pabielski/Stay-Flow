@@ -4,6 +4,8 @@ using StayFlow.Services.Features.Guests.Commands;
 using StayFlow.Services.Features.Guests.Queries;
 using StayFlow.Services.Features.Hotels.Commands;
 using StayFlow.Services.Features.Hotels.Queries;
+using StayFlow.Services.Features.Housekeeping.Commands;
+using StayFlow.Services.Features.Housekeeping.Queries;
 using StayFlow.Services.Features.Rooms.Commands;
 using StayFlow.Services.Features.Rooms.Queries;
 using StayFlow.Services.Features.RoomTypes.Commands;
@@ -57,6 +59,17 @@ public static class DependencyInjection
         services.AddScoped<CancelStayHandler>();
         services.AddScoped<GetStaysHandler>();
         services.AddScoped<UpdateStayHandler>();
+
+        // Housekeeping
+        services.AddScoped<GetHousekeepingStaffHandler>();
+        services.AddScoped<GetHousekeepingTasksHandler>();
+        services.AddScoped<AssignHousekeepingTaskHandler>();
+        services.AddScoped<GetMyHousekeepingTasksHandler>();
+        services.AddScoped<GetHousekeepingTaskDetailsHandler>();
+        services.AddScoped<StartHousekeepingTaskHandler>();
+        services.AddScoped<SetChecklistItemHandler>();
+        services.AddScoped<CompleteHousekeepingTaskHandler>();
+
         return services;
     }
 }
