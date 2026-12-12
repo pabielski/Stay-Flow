@@ -1,0 +1,32 @@
+export type HousekeepingTaskStatus =
+  | "pending"
+  | "assigned"
+  | "in_progress"
+  | "completed"
+  | "approved"
+  | "needs_rework";
+
+export type HousekeepingTask = {
+  id: number;
+  roomId: number;
+  roomNumber: string;
+  taskType: string;
+  status: HousekeepingTaskStatus;
+  scheduledDate: string;
+  assignedToUserId: number | null;
+  assignedToName: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  checklistTotal: number;
+  checklistDone: number;
+};
+
+export type StaffMember = {
+  id: number;
+  fullName: string;
+};
+
+export type HousekeepingTaskFilters = {
+  status: HousekeepingTaskStatus | null;
+  date: string | null;
+};

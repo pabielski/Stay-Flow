@@ -7,4 +7,6 @@ export const Permissions = {
   RoomsManage: "rooms.manage",
   GuestsManage: "guests.manage",
   StaysManage: "stays.manage",
+  HousekeepingWork: "housekeeping.work",
+  HousekeepingManage: "housekeeping.manage",
 } as const;

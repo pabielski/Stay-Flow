@@ -7,6 +7,8 @@ import PeopleIcon from "@mui/icons-material/People";
 import { Permissions } from "../features/users/permissions";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import EventNoteIcon from "@mui/icons-material/EventNote";
+import CleaningServicesIcon from "@mui/icons-material/CleaningServices";
+
 export type NavigationItem = {
   label: string;
   path: string;
@@ -46,5 +48,11 @@ export const navigationItems: NavigationItem[] = [
     path: "/guests",
     icon: <PeopleAltIcon />,
     permission: Permissions.GuestsManage,
+  },
+  {
+    label: "Sprzątanie",
+    path: "/housekeeping",
+    icon: <CleaningServicesIcon />,
+    permission: Permissions.HousekeepingManage,
   },
 ];

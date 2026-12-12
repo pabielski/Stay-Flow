@@ -12,7 +12,7 @@ import { Permissions } from "../features/users/permissions";
 import { RoomsPage } from "../pages/RoomsPage";
 import { GuestsPage } from "../pages/GuestsPage";
 import { StaysPage } from "../pages/StaysPage";
-
+import { HousekeepingTasksPage } from "../pages/HousekeepingTasksPage";
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   {
@@ -41,6 +41,14 @@ export const router = createBrowserRouter([
           {
             element: <PermissionRoute permission={Permissions.StaysManage} />,
             children: [{ path: "stays", element: <StaysPage /> }],
+          },
+          {
+            element: (
+              <PermissionRoute permission={Permissions.HousekeepingManage} />
+            ),
+            children: [
+              { path: "housekeeping", element: <HousekeepingTasksPage /> },
+            ],
           },
         ],
       },
