@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import BedIcon from "@mui/icons-material/Bed";
-import MeetingRoomIcon from "@mui/icons-material/MeetingRoom";
-import HotelIcon from "@mui/icons-material/Hotel";
-import PeopleIcon from "@mui/icons-material/People";
+import BedOutlinedIcon from "@mui/icons-material/BedOutlined";
+import CleaningServicesOutlinedIcon from "@mui/icons-material/CleaningServicesOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import HotelOutlinedIcon from "@mui/icons-material/HotelOutlined";
+import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import { Permissions } from "../features/users/permissions";
-import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import CleaningServicesIcon from "@mui/icons-material/CleaningServices";
 
 export type NavigationItem = {
   label: string;
@@ -16,43 +16,67 @@ export type NavigationItem = {
   permission?: string;
 };
 
-export const navigationItems: NavigationItem[] = [
-  { label: "Pulpit", path: "/", icon: <DashboardIcon /> },
-  { label: "Hotele", path: "/hotels", icon: <HotelIcon /> },
+export type NavigationSection = {
+  // null = items shown at the top, without a section header.
+  title: string | null;
+  items: NavigationItem[];
+};
+
+export const navigationSections: NavigationSection[] = [
   {
-    label: "Typy pokoi",
-    path: "/room-types",
-    icon: <BedIcon />,
-    permission: Permissions.HotelsView,
+    title: null,
+    items: [{ label: "Pulpit", path: "/", icon: <DashboardOutlinedIcon /> }],
   },
   {
-    label: "Pokoje",
-    path: "/rooms",
-    icon: <MeetingRoomIcon />,
-    permission: Permissions.HotelsView,
+    title: "Recepcja",
+    items: [
+      {
+        label: "Rezerwacje",
+        path: "/stays",
+        icon: <EventNoteOutlinedIcon />,
+        permission: Permissions.StaysManage,
+      },
+      {
+        label: "Goście",
+        path: "/guests",
+        icon: <PeopleAltOutlinedIcon />,
+        permission: Permissions.GuestsManage,
+      },
+      {
+        label: "Sprzątanie",
+        path: "/housekeeping",
+        icon: <CleaningServicesOutlinedIcon />,
+        permission: Permissions.HousekeepingManage,
+      },
+    ],
   },
   {
-    label: "Użytkownicy",
-    path: "/users",
-    icon: <PeopleIcon />,
-    permission: Permissions.UsersManage,
+    title: "Hotel",
+    items: [
+      { label: "Hotele", path: "/hotels", icon: <HotelOutlinedIcon /> },
+      {
+        label: "Typy pokoi",
+        path: "/room-types",
+        icon: <BedOutlinedIcon />,
+        permission: Permissions.HotelsView,
+      },
+      {
+        label: "Pokoje",
+        path: "/rooms",
+        icon: <MeetingRoomOutlinedIcon />,
+        permission: Permissions.HotelsView,
+      },
+    ],
   },
   {
-    label: "Rezerwacje",
-    path: "/stays",
-    icon: <EventNoteIcon />,
-    permission: Permissions.StaysManage,
-  },
-  {
-    label: "Goście",
-    path: "/guests",
-    icon: <PeopleAltIcon />,
-    permission: Permissions.GuestsManage,
-  },
-  {
-    label: "Sprzątanie",
-    path: "/housekeeping",
-    icon: <CleaningServicesIcon />,
-    permission: Permissions.HousekeepingManage,
+    title: "Administracja",
+    items: [
+      {
+        label: "Użytkownicy",
+        path: "/users",
+        icon: <PeopleOutlinedIcon />,
+        permission: Permissions.UsersManage,
+      },
+    ],
   },
 ];

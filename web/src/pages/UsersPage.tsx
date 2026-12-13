@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Container, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { UsersList } from "../features/users/components/UsersList";
 import { UserFormDialog } from "../features/users/components/UserFormDialog";
@@ -8,7 +8,7 @@ export function UsersPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   return (
-    <Container sx={{ mt: 4 }}>
+    <Box>
       <Stack
         direction="row"
         sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
@@ -28,6 +28,6 @@ export function UsersPage() {
       <UsersList />
 
       <UserFormDialog open={isFormOpen} onClose={() => setIsFormOpen(false)} />
-    </Container>
+    </Box>
   );
 }

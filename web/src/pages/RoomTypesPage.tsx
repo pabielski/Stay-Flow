@@ -1,9 +1,9 @@
 import { useState } from "react";
 import {
   Alert,
+  Box,
   Button,
   CircularProgress,
-  Container,
   MenuItem,
   Stack,
   TextField,
@@ -63,7 +63,7 @@ export function RoomTypesPage() {
   };
 
   return (
-    <Container sx={{ mt: 4 }}>
+    <Box>
       <Stack
         direction="row"
         sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
@@ -129,6 +129,6 @@ export function RoomTypesPage() {
         isPending={deactivateRoomType.isPending}
         error={deactivateRoomType.error?.message ?? null}
       />
-    </Container>
+    </Box>
   );
 }

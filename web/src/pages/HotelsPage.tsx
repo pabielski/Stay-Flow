@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Container, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { HotelsList } from "../features/hotels/components/HotelsList";
 import { HotelFormDialog } from "../features/hotels/components/HotelFormDialog";
@@ -36,7 +36,7 @@ export function HotelsPage() {
     });
   };
   return (
-    <Container sx={{ mt: 4 }}>
+    <Box>
       <Stack
         direction="row"
         sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
@@ -70,6 +70,6 @@ export function HotelsPage() {
         isPending={deactivateHotel.isPending}
         error={deactivateHotel.error?.message ?? null}
       />
-    </Container>
+    </Box>
   );
 }
