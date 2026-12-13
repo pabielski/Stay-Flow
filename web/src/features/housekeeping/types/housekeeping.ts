@@ -17,6 +17,7 @@ export type HousekeepingTask = {
   assignedToName: string | null;
   startedAt: string | null;
   completedAt: string | null;
+  inspectionNotes: string | null;
   checklistTotal: number;
   checklistDone: number;
 };

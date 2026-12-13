@@ -27,4 +27,23 @@ internal static class HousekeepingTaskHelper
 
         return task;
     }
+
+    public static async Task<HousekeepingTask> GetHotelTaskAsync(StayFlowDbContext db, ICurrentUser currentUser, long id)
+    {
+        var task = await db.HousekeepingTasks
+            .Include(t => t.Room)
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+        if (task == null)
+        {
+            throw new NotFoundException("Zadanie nie istnieje.");
+        }
+
+        if (!currentUser.CanAccessHotel(task.Room.HotelId))
+        {
+            throw new NotFoundException("Zadanie nie istnieje.");
+        }
+
+        return task;
+    }
 }

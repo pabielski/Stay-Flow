@@ -69,6 +69,8 @@ public static class DependencyInjection
         services.AddScoped<StartHousekeepingTaskHandler>();
         services.AddScoped<SetChecklistItemHandler>();
         services.AddScoped<CompleteHousekeepingTaskHandler>();
+        services.AddScoped<ApproveHousekeepingTaskHandler>();
+        services.AddScoped<RequestReworkHousekeepingTaskHandler>();
 
         return services;
     }

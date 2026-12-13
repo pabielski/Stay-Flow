@@ -18,6 +18,8 @@ public class HousekeepingController : ControllerBase
     private readonly StartHousekeepingTaskHandler _startTask;
     private readonly SetChecklistItemHandler _setChecklistItem;
     private readonly CompleteHousekeepingTaskHandler _completeTask;
+    private readonly ApproveHousekeepingTaskHandler _approveTask;
+    private readonly RequestReworkHousekeepingTaskHandler _requestRework;
 
     public HousekeepingController(
         GetHousekeepingStaffHandler getStaff,
@@ -27,7 +29,9 @@ public class HousekeepingController : ControllerBase
         GetHousekeepingTaskDetailsHandler getHousekeepingTaskDetails,
         StartHousekeepingTaskHandler startHousekeepingTask,
         SetChecklistItemHandler setChecklistItem,
-        CompleteHousekeepingTaskHandler completeHousekeepingTask
+        CompleteHousekeepingTaskHandler completeHousekeepingTask,
+        ApproveHousekeepingTaskHandler approveTask,
+        RequestReworkHousekeepingTaskHandler requestRework
         )
     {
         _getStaff = getStaff;
@@ -38,6 +42,8 @@ public class HousekeepingController : ControllerBase
         _startTask = startHousekeepingTask;
         _setChecklistItem = setChecklistItem;
         _completeTask = completeHousekeepingTask;
+        _approveTask = approveTask;
+        _requestRework = requestRework;
     }
 
     [HttpGet("hotels/{hotelId}/housekeeping/staff")]
@@ -67,6 +73,21 @@ public class HousekeepingController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("housekeeping/tasks/{id}/approve")]
+    [Authorize(Policy = Permissions.HousekeepingManage)]
+    public async Task<IActionResult> Approve(long id, InspectHousekeepingTaskRequest request)
+    {
+        await _approveTask.HandleAsync(id, request);
+        return NoContent();
+    }
+
+    [HttpPost("housekeeping/tasks/{id}/request-rework")]
+    [Authorize(Policy = Permissions.HousekeepingManage)]
+    public async Task<IActionResult> RequestRework(long id, InspectHousekeepingTaskRequest request)
+    {
+        await _requestRework.HandleAsync(id, request);
+        return NoContent();
+    }
 
     [HttpGet("housekeeping/my-tasks")]
     [Authorize(Policy = Permissions.HousekeepingWork)]

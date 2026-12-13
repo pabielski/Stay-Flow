@@ -10,7 +10,7 @@ import type {
   HousekeepingTask,
   HousekeepingTaskStatus,
 } from "../features/housekeeping/types/housekeeping";
-
+import { InspectTaskDialog } from "../features/housekeeping/components/InspectTaskDialog";
 export function HousekeepingTasksPage() {
   const { user } = useAuth();
 
@@ -31,7 +31,9 @@ export function HousekeepingTasksPage() {
   const [taskToAssign, setTaskToAssign] = useState<HousekeepingTask | null>(
     null,
   );
-
+  const [taskToInspect, setTaskToInspect] = useState<HousekeepingTask | null>(
+    null,
+  );
   return (
     <Box>
       <Stack
@@ -97,6 +99,7 @@ export function HousekeepingTasksPage() {
         isLoading={isLoading}
         error={error}
         onAssign={setTaskToAssign}
+        onInspect={setTaskToInspect}
       />
 
       {taskToAssign !== null && hotelId !== null && (
@@ -104,6 +107,12 @@ export function HousekeepingTasksPage() {
           task={taskToAssign}
           hotelId={hotelId}
           onClose={() => setTaskToAssign(null)}
+        />
+      )}
+      {taskToInspect !== null && (
+        <InspectTaskDialog
+          task={taskToInspect}
+          onClose={() => setTaskToInspect(null)}
         />
       )}
     </Box>

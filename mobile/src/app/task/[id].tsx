@@ -41,6 +41,7 @@ export default function TaskScreen() {
 
   const status = housekeepingTaskStatuses[task.status];
   const isInProgress = task.status === "in_progress";
+  const canStart = task.status === "assigned" || task.status === "needs_rework";
 
   const missingRequiredItems = task.items.filter(
     (item) => item.isRequired && !item.isDone,
@@ -83,7 +84,14 @@ export default function TaskScreen() {
 
         {actionError && <Text style={styles.error}>{actionError}</Text>}
 
-        {task.status === "assigned" && (
+        {task.status === "needs_rework" && task.inspectionNotes && (
+          <View style={styles.reworkBox}>
+            <Text style={styles.reworkTitle}>Uwagi managera</Text>
+            <Text style={styles.reworkText}>{task.inspectionNotes}</Text>
+          </View>
+        )}
+
+        {canStart && (
           <Text style={styles.hint}>
             Rozpocznij sprzątanie, aby odhaczać punkty checklisty.
           </Text>
@@ -130,7 +138,7 @@ export default function TaskScreen() {
       </ScrollView>
 
       <SafeAreaView edges={["bottom"]} style={styles.footer}>
-        {task.status === "assigned" && (
+        {canStart && (
           <Pressable
             style={[
               styles.button,
@@ -196,6 +204,14 @@ const styles = StyleSheet.create({
     color: "#1c2a38",
     fontVariant: ["tabular-nums"],
   },
+  reworkBox: {
+    backgroundColor: "#fbe7e7",
+    borderRadius: 8,
+    padding: 12,
+    gap: 4,
+  },
+  reworkTitle: { fontSize: 13, fontWeight: "600", color: "#a33b3b" },
+  reworkText: { fontSize: 16, color: "#1c2a38" },
   item: {
     flexDirection: "row",
     alignItems: "center",

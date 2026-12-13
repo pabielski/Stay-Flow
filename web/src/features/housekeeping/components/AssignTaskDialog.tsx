@@ -48,7 +48,7 @@ export function AssignTaskDialog({
 
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>Przydział zadania – pokój {task.roomNumber}</DialogTitle>
+      <DialogTitle>Przydział zadania - pokój {task.roomNumber}</DialogTitle>
 
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>

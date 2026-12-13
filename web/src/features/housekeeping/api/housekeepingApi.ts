@@ -48,3 +48,23 @@ export function assignHousekeepingTask(
     body: JSON.stringify({ userId }),
   });
 }
+
+export function approveHousekeepingTask(
+  id: number,
+  notes: string | null,
+): Promise<void> {
+  return apiFetch<void>(`/api/housekeeping/tasks/${id}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ notes }),
+  });
+}
+
+export function requestHousekeepingRework(
+  id: number,
+  notes: string,
+): Promise<void> {
+  return apiFetch<void>(`/api/housekeeping/tasks/${id}/request-rework`, {
+    method: "POST",
+    body: JSON.stringify({ notes }),
+  });
+}

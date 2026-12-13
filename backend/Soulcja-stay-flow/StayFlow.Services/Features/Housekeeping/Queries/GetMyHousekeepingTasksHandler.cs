@@ -23,7 +23,8 @@ public class GetMyHousekeepingTasksHandler
             .Include(t => t.HousekeepingTaskChecklistItems)
             .Where(t => t.AssignedToUserId == _currentUser.UserId)
             .Where(t => t.Status == HousekeepingTaskStatuses.Assigned
-                || t.Status == HousekeepingTaskStatuses.InProgress)
+                || t.Status == HousekeepingTaskStatuses.InProgress
+                || t.Status == HousekeepingTaskStatuses.NeedsRework)
             .OrderBy(t => t.ScheduledDate)
             .ThenBy(t => t.Room.Number)
             .ToListAsync();

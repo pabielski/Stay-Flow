@@ -21,7 +21,6 @@ public class HousekeepingRulesTests
         };
     }
 
-
     [Fact]
     public void EnsureCanAssign_PendingTask_DoesNotThrow()
     {
@@ -41,7 +40,6 @@ public class HousekeepingRulesTests
             HousekeepingRules.EnsureCanAssign(CreateTask(HousekeepingTaskStatuses.InProgress)));
     }
 
-
     [Fact]
     public void EnsureCanStart_AssignedTask_DoesNotThrow()
     {
@@ -55,7 +53,6 @@ public class HousekeepingRulesTests
             HousekeepingRules.EnsureCanStart(CreateTask(HousekeepingTaskStatuses.Pending)));
     }
 
-
     [Fact]
     public void EnsureCanToggleItem_InProgressTask_DoesNotThrow()
     {
@@ -68,7 +65,6 @@ public class HousekeepingRulesTests
         Assert.Throws<ConflictException>(() =>
             HousekeepingRules.EnsureCanToggleItem(CreateTask(HousekeepingTaskStatuses.Completed)));
     }
-
 
     [Fact]
     public void EnsureCanComplete_AllRequiredDone_OptionalNotDone_DoesNotThrow()
@@ -101,5 +97,49 @@ public class HousekeepingRulesTests
     {
         Assert.Throws<ConflictException>(() =>
             HousekeepingRules.EnsureCanComplete(CreateTask(HousekeepingTaskStatuses.Assigned)));
+    }
+
+    [Fact]
+    public void EnsureCanStart_NeedsReworkTask_DoesNotThrow()
+    {
+        HousekeepingRules.EnsureCanStart(CreateTask(HousekeepingTaskStatuses.NeedsRework));
+    }
+
+    [Fact]
+    public void EnsureCanInspect_CompletedTask_DoesNotThrow()
+    {
+        HousekeepingRules.EnsureCanInspect(CreateTask(HousekeepingTaskStatuses.Completed));
+    }
+
+    [Fact]
+    public void EnsureCanInspect_InProgressTask_ThrowsConflict()
+    {
+        Assert.Throws<ConflictException>(() =>
+            HousekeepingRules.EnsureCanInspect(CreateTask(HousekeepingTaskStatuses.InProgress)));
+    }
+
+    [Fact]
+    public void EnsureCanInspect_ApprovedTask_ThrowsConflict()
+    {
+        Assert.Throws<ConflictException>(() =>
+            HousekeepingRules.EnsureCanInspect(CreateTask(HousekeepingTaskStatuses.Approved)));
+    }
+
+    [Fact]
+    public void EnsureValidReworkNotes_WithText_DoesNotThrow()
+    {
+        HousekeepingRules.EnsureValidReworkNotes("Brak ręczników w łazience");
+    }
+
+    [Fact]
+    public void EnsureValidReworkNotes_Null_ThrowsValidation()
+    {
+        Assert.Throws<ValidationException>(() => HousekeepingRules.EnsureValidReworkNotes(null));
+    }
+
+    [Fact]
+    public void EnsureValidReworkNotes_OnlySpaces_ThrowsValidation()
+    {
+        Assert.Throws<ValidationException>(() => HousekeepingRules.EnsureValidReworkNotes("   "));
     }
 }

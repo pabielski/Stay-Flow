@@ -6,7 +6,7 @@ type ChecklistProgressProps = {
 };
 
 export function ChecklistProgress({ done, total }: ChecklistProgressProps) {
-  if (total === 0) return <>—</>;
+  if (total === 0) return <>-</>;
 
   const percent = Math.round((done / total) * 100);
   const isComplete = done === total;

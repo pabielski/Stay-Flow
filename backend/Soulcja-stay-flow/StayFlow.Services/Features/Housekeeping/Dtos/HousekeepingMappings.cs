@@ -20,6 +20,7 @@ public static class HousekeepingMappings
             AssignedToName = assignedToName,
             StartedAt = task.StartedAt,
             CompletedAt = task.CompletedAt,
+            InspectionNotes = task.InspectionNotes,
             ChecklistTotal = task.HousekeepingTaskChecklistItems.Count,
             ChecklistDone = task.HousekeepingTaskChecklistItems.Count(item => item.IsDone),
         };
@@ -34,6 +35,7 @@ public static class HousekeepingMappings
             Status = task.Status,
             ScheduledDate = task.ScheduledDate,
             StartedAt = task.StartedAt,
+            InspectionNotes = task.InspectionNotes,
             Items = task.HousekeepingTaskChecklistItems
                 .OrderBy(item => item.Position)
                 .Select(item => new ChecklistItemDto

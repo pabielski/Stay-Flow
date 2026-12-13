@@ -5,6 +5,7 @@ export function useMyTasks() {
   const query = useQuery({
     queryKey: housekeepingKeys.myTasks(),
     queryFn: getMyTasks,
+    refetchInterval: 30000,
   });
 
   return {

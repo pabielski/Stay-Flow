@@ -9,8 +9,11 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Stack,
+  Typography,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { RowActionButton } from "../../../components/RowActionButton";
 import { formatDate } from "../../../lib/dates";
@@ -23,6 +26,7 @@ type HousekeepingTasksListProps = {
   isLoading: boolean;
   error: string | null;
   onAssign: (task: HousekeepingTask) => void;
+  onInspect: (task: HousekeepingTask) => void;
 };
 
 export function HousekeepingTasksList({
@@ -30,6 +34,7 @@ export function HousekeepingTasksList({
   isLoading,
   error,
   onAssign,
+  onInspect,
 }: HousekeepingTasksListProps) {
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
@@ -64,13 +69,20 @@ export function HousekeepingTasksList({
                 <TableCell>{task.roomNumber}</TableCell>
                 <TableCell>{formatDate(task.scheduledDate)}</TableCell>
                 <TableCell>
-                  <Chip
-                    label={status.label}
-                    color={status.color}
-                    size="small"
-                  />
+                  <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
+                    <Chip
+                      label={status.label}
+                      color={status.color}
+                      size="small"
+                    />
+                    {task.inspectionNotes && (
+                      <Typography variant="caption" color="text.secondary">
+                        Uwagi: {task.inspectionNotes}
+                      </Typography>
+                    )}
+                  </Stack>
                 </TableCell>
-                <TableCell>{task.assignedToName ?? "—"}</TableCell>
+                <TableCell>{task.assignedToName ?? "-"}</TableCell>
                 <TableCell>
                   <ChecklistProgress
                     done={task.checklistDone}
@@ -94,6 +106,16 @@ export function HousekeepingTasksList({
                       onClick={() => onAssign(task)}
                     >
                       Zmień
+                    </RowActionButton>
+                  )}
+                  {task.status === "completed" && (
+                    <RowActionButton
+                      color="success"
+                      startIcon={<FactCheckIcon />}
+                      aria-label={`Sprawdź pokój ${task.roomNumber}`}
+                      onClick={() => onInspect(task)}
+                    >
+                      Sprawdź
                     </RowActionButton>
                   )}
                 </TableCell>

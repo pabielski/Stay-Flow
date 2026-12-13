@@ -8,6 +8,7 @@ public class HousekeepingTaskDetailsDto
     public DateOnly ScheduledDate { get; set; }
     public DateTime? StartedAt { get; set; }
     public List<ChecklistItemDto> Items { get; set; } = [];
+    public string? InspectionNotes { get; set; }
 }
 
 public class ChecklistItemDto

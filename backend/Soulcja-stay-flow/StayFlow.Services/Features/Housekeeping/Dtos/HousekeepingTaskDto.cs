@@ -14,4 +14,5 @@ public class HousekeepingTaskDto
     public DateTime? CompletedAt { get; set; }
     public int ChecklistTotal { get; set; }
     public int ChecklistDone { get; set; }
+    public string? InspectionNotes { get; set; }
 }

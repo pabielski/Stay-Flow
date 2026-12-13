@@ -21,19 +21,7 @@ public class AssignHousekeepingTaskHandler
 
     public async Task HandleAsync(long id, AssignHousekeepingTaskRequest request)
     {
-        var task = await _db.HousekeepingTasks
-            .Include(t => t.Room)
-            .FirstOrDefaultAsync(t => t.Id == id);
-
-        if (task == null)
-        {
-            throw new NotFoundException("Zadanie nie istnieje.");
-        }
-
-        if (!_currentUser.CanAccessHotel(task.Room.HotelId))
-        {
-            throw new NotFoundException("Zadanie nie istnieje.");
-        }
+        var task = await HousekeepingTaskHelper.GetHotelTaskAsync(_db, _currentUser, id);
 
         HousekeepingRules.EnsureCanAssign(task);
 

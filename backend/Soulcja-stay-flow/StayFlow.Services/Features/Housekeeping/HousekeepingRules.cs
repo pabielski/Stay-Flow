@@ -16,9 +16,10 @@ public static class HousekeepingRules
 
     public static void EnsureCanStart(HousekeepingTask task)
     {
-        if (task.Status != HousekeepingTaskStatuses.Assigned)
+        if (task.Status != HousekeepingTaskStatuses.Assigned
+            && task.Status != HousekeepingTaskStatuses.NeedsRework)
         {
-            throw new ConflictException("Można rozpocząć tylko przydzielone zadanie.");
+            throw new ConflictException("Można rozpocząć tylko przydzielone zadanie albo zadanie do poprawki.");
         }
     }
 
@@ -44,6 +45,22 @@ public static class HousekeepingRules
         {
             throw new ConflictException(
                 "Nie odhaczono wszystkich wymaganych punktów checklisty (brakuje: " + missingRequiredItems + ").");
+        }
+    }
+
+    public static void EnsureCanInspect(HousekeepingTask task)
+    {
+        if (task.Status != HousekeepingTaskStatuses.Completed)
+        {
+            throw new ConflictException("Sprawdzić można tylko zakończone zadanie.");
+        }
+    }
+
+    public static void EnsureValidReworkNotes(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes))
+        {
+            throw new ValidationException("Podaj uwagi, co trzeba poprawić.");
         }
     }
 }
