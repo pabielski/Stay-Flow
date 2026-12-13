@@ -105,7 +105,7 @@ export function StaysPage() {
     }
     return {
       title: "Anulowanie rezerwacji",
-      message: `Anulować rezerwację gościa ${guestName} (pokój ${stay.roomNumber}, ${formatDate(stay.checkInDate)}–${formatDate(stay.checkOutDate)})? Termin zostanie zwolniony.`,
+      message: `Anulować rezerwację gościa ${guestName} (pokój ${stay.roomNumber}, ${formatDate(stay.checkInDate)}-${formatDate(stay.checkOutDate)})? Termin zostanie zwolniony.`,
       confirmLabel: "Anuluj rezerwację",
     };
   };

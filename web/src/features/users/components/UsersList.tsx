@@ -14,7 +14,7 @@ import {
 import { useUsers } from "../hooks/useUsers";
 
 function formatDateTime(value: string | null) {
-  return value ? new Date(value).toLocaleString("pl-PL") : "—";
+  return value ? new Date(value).toLocaleString("pl-PL") : "-";
 }
 
 export function UsersList() {
@@ -43,7 +43,7 @@ export function UsersList() {
                 {user.firstName} {user.lastName}
               </TableCell>
               <TableCell>{user.email}</TableCell>
-              <TableCell>{user.hotelName ?? "—"}</TableCell>
+              <TableCell>{user.hotelName ?? "-"}</TableCell>
               <TableCell>
                 <Stack
                   direction="row"

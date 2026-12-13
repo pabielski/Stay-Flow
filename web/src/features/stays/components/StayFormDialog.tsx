@@ -247,7 +247,7 @@ export function StayFormDialog({
               >
                 {roomOptions.map((room) => (
                   <MenuItem key={room.id} value={String(room.id)}>
-                    {room.number} – {room.roomTypeName}
+                    {room.number} - {room.roomTypeName}
                   </MenuItem>
                 ))}
               </FormTextField>

@@ -44,8 +44,8 @@ export function GuestsTable({ guests, onEdit }: GuestsTableProps) {
               <TableCell>
                 {guest.lastName} {guest.firstName}
               </TableCell>
-              <TableCell>{guest.email ?? "—"}</TableCell>
-              <TableCell>{guest.phone ?? "—"}</TableCell>
+              <TableCell>{guest.email ?? "-"}</TableCell>
+              <TableCell>{guest.phone ?? "-"}</TableCell>
               <TableCell align="right">
                 <Tooltip title="Edytuj">
                   <IconButton

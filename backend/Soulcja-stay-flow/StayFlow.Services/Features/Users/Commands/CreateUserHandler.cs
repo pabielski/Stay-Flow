@@ -63,7 +63,7 @@ public class CreateUserHandler
             throw new ValidationException($"Role: {string.Join(", ", missingRoles)} nie istnieją.");
         }
 
-        // 4–5. Utworzenie użytkownika i przypisanie ról, razem albo wcale
+        // 4-5. Utworzenie użytkownika i przypisanie ról, razem albo wcale
         var user = new ApplicationUser
         {
             UserName = email,
