@@ -1,5 +1,6 @@
 ﻿using StayFlow.Data;
 using StayFlow.Services.Common.Authorization;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Housekeeping.Commands;
 
@@ -26,7 +27,7 @@ public class RequestReworkHousekeepingTaskHandler
         task.InspectedByUserId = _currentUser.UserId;
         task.InspectedAt = DateTime.UtcNow;
         task.InspectionNotes = request.Notes!.Trim();
-        task.Room.CleaningStatus = "dirty";
+        task.Room.CleaningStatus = RoomCleaningStatuses.Dirty;
 
         await _db.SaveChangesAsync();
     }

@@ -4,6 +4,7 @@ using StayFlow.Data;
 using StayFlow.Data.Entities;
 using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Common.Exceptions;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Stays.Commands;
 
@@ -31,7 +32,7 @@ internal static class StayCommandHelper
             throw new ValidationException("Wybrany pokój jest nieaktywny.");
         }
 
-        if (room.TechnicalStatus == "out_of_order")
+        if (room.TechnicalStatus == RoomTechnicalStatuses.OutOfOrder)
         {
             throw new ValidationException("Pokój jest wyłączony z użytku i nie można go zarezerwować.");
         }

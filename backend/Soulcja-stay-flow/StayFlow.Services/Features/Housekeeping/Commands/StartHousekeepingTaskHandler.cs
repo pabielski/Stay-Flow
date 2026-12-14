@@ -1,5 +1,6 @@
 ﻿using StayFlow.Data;
 using StayFlow.Services.Common.Authorization;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Housekeeping.Commands;
 
@@ -22,7 +23,7 @@ public class StartHousekeepingTaskHandler
 
         task.Status = HousekeepingTaskStatuses.InProgress;
         task.StartedAt = DateTime.UtcNow;
-        task.Room.CleaningStatus = "in_progress";
+        task.Room.CleaningStatus = RoomCleaningStatuses.InProgress;
 
         await _db.SaveChangesAsync();
     }

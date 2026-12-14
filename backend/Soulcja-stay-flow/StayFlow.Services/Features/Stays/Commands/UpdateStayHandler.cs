@@ -3,6 +3,8 @@ using StayFlow.Data;
 using StayFlow.Data.Entities;
 using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Common.Exceptions;
+using StayFlow.Services.Features.Housekeeping;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Stays.Commands;
 
@@ -84,7 +86,8 @@ public class UpdateStayHandler
         {
             if (stay.Status == StayStatuses.CheckedIn)
             {
-                stay.Room.CleaningStatus = "dirty";
+                stay.Room.CleaningStatus = RoomCleaningStatuses.Dirty;
+                await HousekeepingTaskFactory.AddDepartureTaskAsync(_db, stay, today);
             }
 
             stay.Room = newRoom;

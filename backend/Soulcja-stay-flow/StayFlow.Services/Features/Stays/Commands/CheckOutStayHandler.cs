@@ -3,6 +3,7 @@ using StayFlow.Data;
 using StayFlow.Services.Common.Authorization;
 using StayFlow.Services.Common.Exceptions;
 using StayFlow.Services.Features.Housekeeping;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Stays.Commands;
 
@@ -51,7 +52,7 @@ public class CheckOutStayHandler
 
         stay.CheckedOutAt = DateTime.UtcNow;
 
-        stay.Room.CleaningStatus = "dirty";
+        stay.Room.CleaningStatus = RoomCleaningStatuses.Dirty;
 
         await HousekeepingTaskFactory.AddDepartureTaskAsync(_db, stay, today);
 

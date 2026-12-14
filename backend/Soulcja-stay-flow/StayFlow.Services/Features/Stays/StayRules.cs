@@ -1,5 +1,6 @@
 ﻿using StayFlow.Data.Entities;
 using StayFlow.Services.Common.Exceptions;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Stays;
 
@@ -38,7 +39,7 @@ public static class StayRules
         }
 
         // The room may have broken down after the booking was made.
-        if (stay.Room.TechnicalStatus == "out_of_order")
+        if (stay.Room.TechnicalStatus == RoomTechnicalStatuses.OutOfOrder)
         {
             throw new ConflictException("Pokój jest wyłączony z użytku. Przenieś gościa do innego pokoju.");
         }

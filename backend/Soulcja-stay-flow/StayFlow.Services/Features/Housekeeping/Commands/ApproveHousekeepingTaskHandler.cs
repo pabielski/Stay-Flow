@@ -1,5 +1,6 @@
 ﻿using StayFlow.Data;
 using StayFlow.Services.Common.Authorization;
+using StayFlow.Services.Features.Rooms;
 
 namespace StayFlow.Services.Features.Housekeeping.Commands;
 
@@ -30,7 +31,7 @@ public class ApproveHousekeepingTaskHandler
         task.InspectedByUserId = _currentUser.UserId;
         task.InspectedAt = DateTime.UtcNow;
         task.InspectionNotes = notes;
-        task.Room.CleaningStatus = "inspected";
+        task.Room.CleaningStatus = RoomCleaningStatuses.Inspected;
 
         await _db.SaveChangesAsync();
     }
