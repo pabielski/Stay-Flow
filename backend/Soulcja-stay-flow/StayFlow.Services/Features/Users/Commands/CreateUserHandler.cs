@@ -26,44 +26,16 @@ public class CreateUserHandler
     public async Task<UserDto> HandleAsync(CreateUserRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();
-        var roles = request.Roles.Select(r => r.Trim()).Distinct().ToList();
 
-        // 1. Czy e-mail jest wolny?
         if (await _userManager.FindByEmailAsync(email) is not null)
         {
             throw new ConflictException("Użytkownik z tym adresem e-mail już istnieje.");
         }
 
-        // 2. Czy hotel istnieje?
-        string? hotelName = null;
+        var hotelName = await UserCommandHelper.GetHotelNameAsync(_db, request.HotelId);
 
-        if (request.HotelId is long hotelId)
-        {
-            hotelName = await _db.Hotels
-                .Where(h => h.Id == hotelId && h.IsActive)
-                .Select(h => h.Name)
-                .FirstOrDefaultAsync();
+        var roles = await UserCommandHelper.GetValidRolesAsync(_identityDb, request.Roles);
 
-            if (hotelName is null)
-            {
-                throw new ValidationException("Wskazany hotel nie istnieje albo jest nieaktywny.");
-            }
-        }
-
-        // 3. Czy wszystkie role istnieją?
-        var existingRoles = await _identityDb.Roles
-            .Where(r => roles.Contains(r.Name!))
-            .Select(r => r.Name!)
-            .ToListAsync();
-
-        var missingRoles = roles.Except(existingRoles).ToList();
-
-        if (missingRoles.Count > 0)
-        {
-            throw new ValidationException($"Role: {string.Join(", ", missingRoles)} nie istnieją.");
-        }
-
-        // 4-5. Utworzenie użytkownika i przypisanie ról, razem albo wcale
         var user = new ApplicationUser
         {
             UserName = email,
@@ -79,18 +51,17 @@ public class CreateUserHandler
         var createResult = await _userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            throw new ValidationException(JoinErrors(createResult));
+            throw new ValidationException(UserCommandHelper.JoinErrors(createResult));
         }
 
         var rolesResult = await _userManager.AddToRolesAsync(user, roles);
         if (!rolesResult.Succeeded)
         {
-            throw new ValidationException(JoinErrors(rolesResult));
+            throw new ValidationException(UserCommandHelper.JoinErrors(rolesResult));
         }
 
         await transaction.CommitAsync();
 
-        // 6. Wynik
         return new UserDto
         {
             Id = user.Id,
@@ -105,6 +76,4 @@ public class CreateUserHandler
         };
     }
 
-    private static string JoinErrors(IdentityResult result) =>
-        string.Join(" ", result.Errors.Select(e => e.Description));
 }

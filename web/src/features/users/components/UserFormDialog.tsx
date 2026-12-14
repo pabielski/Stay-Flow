@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
@@ -12,21 +11,20 @@ import {
   Stack,
 } from "@mui/material";
 import { FormTextField } from "../../../components/form/FormTextField";
+import { useAuth } from "../../auth/hooks/useAuth";
 import { useHotels } from "../../hotels/hooks/useHotels";
 import { useCreateUser } from "../hooks/useCreateUser";
+import { useUpdateUser } from "../hooks/useUpdateUser";
 import { ROLE_NAMES } from "../roles";
-import type { CreateUserRequest } from "../types/user";
-import {
-  createUserSchema,
-  type CreateUserFormValues,
-} from "../validation/userSchema";
+import type { CreateUserRequest, UpdateUserRequest, User } from "../types/user";
+import { userSchema, type UserFormValues } from "../validation/userSchema";
 
 type UserFormDialogProps = {
-  open: boolean;
+  user: User | null;
   onClose: () => void;
 };
 
-const emptyValues: CreateUserFormValues = {
+const emptyValues: UserFormValues = {
   firstName: "",
   lastName: "",
   email: "",
@@ -35,7 +33,22 @@ const emptyValues: CreateUserFormValues = {
   roles: [],
 };
 
-function toRequest(values: CreateUserFormValues): CreateUserRequest {
+function toFormValues(user: User | null): UserFormValues {
+  if (user === null) {
+    return emptyValues;
+  }
+
+  return {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    password: "",
+    hotelId: user.hotelId !== null ? String(user.hotelId) : "",
+    roles: user.roles,
+  };
+}
+
+function toCreateRequest(values: UserFormValues): CreateUserRequest {
   return {
     firstName: values.firstName,
     lastName: values.lastName,
@@ -46,39 +59,55 @@ function toRequest(values: CreateUserFormValues): CreateUserRequest {
   };
 }
 
-export function UserFormDialog({ open, onClose }: UserFormDialogProps) {
-  const { control, handleSubmit, reset } = useForm<CreateUserFormValues>({
-    resolver: yupResolver(createUserSchema),
-    defaultValues: emptyValues,
+function toUpdateRequest(values: UserFormValues): UpdateUserRequest {
+  return {
+    firstName: values.firstName,
+    lastName: values.lastName,
+    hotelId: values.hotelId ? Number(values.hotelId) : null,
+    roles: values.roles,
+  };
+}
+
+export function UserFormDialog({ user, onClose }: UserFormDialogProps) {
+  const isEdit = user !== null;
+
+  const { user: currentUser } = useAuth();
+  const isOwnAccount = user !== null && currentUser?.userId === user.id;
+
+  const { control, handleSubmit } = useForm<UserFormValues>({
+    resolver: yupResolver(userSchema),
+    defaultValues: toFormValues(user),
+    context: { isEdit },
   });
 
   const { hotels } = useHotels({ includeInactive: false });
   const createUser = useCreateUser();
+  const updateUser = useUpdateUser();
+  const activeMutation = isEdit ? updateUser : createUser;
 
-  useEffect(() => {
-    if (open) {
-      reset(emptyValues);
+  const onSubmit = (values: UserFormValues) => {
+    if (user !== null) {
+      updateUser.mutate(
+        { id: user.id, request: toUpdateRequest(values) },
+        { onSuccess: onClose },
+      );
+      return;
     }
-  }, [open, reset]);
 
-  const handleClose = () => {
-    createUser.reset();
-    onClose();
-  };
-
-  const onSubmit = (values: CreateUserFormValues) => {
-    createUser.mutate(toRequest(values), { onSuccess: handleClose });
+    createUser.mutate(toCreateRequest(values), { onSuccess: onClose });
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <DialogTitle>Nowy użytkownik</DialogTitle>
+        <DialogTitle>
+          {isEdit ? "Edycja użytkownika" : "Nowy użytkownik"}
+        </DialogTitle>
 
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
-            {createUser.error && (
-              <Alert severity="error">{createUser.error.message}</Alert>
+            {activeMutation.error && (
+              <Alert severity="error">{activeMutation.error.message}</Alert>
             )}
 
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
@@ -101,17 +130,25 @@ export function UserFormDialog({ open, onClose }: UserFormDialogProps) {
               label="E-mail"
               type="email"
               autoComplete="off"
-              required
+              required={!isEdit}
+              disabled={isEdit}
+              helperText={
+                isEdit
+                  ? "E-mail jest loginem i nie można go zmienić."
+                  : undefined
+              }
             />
-            <FormTextField
-              control={control}
-              name="password"
-              label="Hasło tymczasowe"
-              type="password"
-              autoComplete="new-password"
-              required
-              helperText="Min. 8 znaków: mała i wielka litera, cyfra, znak specjalny."
-            />
+            {!isEdit && (
+              <FormTextField
+                control={control}
+                name="password"
+                label="Hasło tymczasowe"
+                type="password"
+                autoComplete="new-password"
+                required
+                helperText="Min. 8 znaków: mała i wielka litera, cyfra, znak specjalny."
+              />
+            )}
             <FormTextField
               control={control}
               name="hotelId"
@@ -131,6 +168,12 @@ export function UserFormDialog({ open, onClose }: UserFormDialogProps) {
               label="Role"
               select
               required
+              disabled={isOwnAccount}
+              helperText={
+                isOwnAccount
+                  ? "Nie możesz zmienić ról własnego konta."
+                  : undefined
+              }
               slotProps={{
                 select: {
                   multiple: true,
@@ -148,11 +191,11 @@ export function UserFormDialog({ open, onClose }: UserFormDialogProps) {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={handleClose}>Anuluj</Button>
+          <Button onClick={onClose}>Anuluj</Button>
           <Button
             type="submit"
             variant="contained"
-            loading={createUser.isPending}
+            loading={activeMutation.isPending}
           >
             Zapisz
           </Button>

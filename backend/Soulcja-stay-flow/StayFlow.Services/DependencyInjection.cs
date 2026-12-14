@@ -40,6 +40,9 @@ public static class DependencyInjection
         // Użytkownicy
         services.AddScoped<GetUsersHandler>();
         services.AddScoped<CreateUserHandler>();
+        services.AddScoped<DeactivateUserHandler>();
+        services.AddScoped<ActivateUserHandler>();
+        services.AddScoped<UpdateUserHandler>();
 
         //Pokoje
         services.AddScoped<GetRoomsHandler>();

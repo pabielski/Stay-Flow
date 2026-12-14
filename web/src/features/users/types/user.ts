@@ -18,3 +18,9 @@ export type CreateUserRequest = {
   hotelId: number | null;
   roles: string[];
 };
+export type UpdateUserRequest = {
+  firstName: string;
+  lastName: string;
+  hotelId: number | null;
+  roles: string[];
+};
