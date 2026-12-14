@@ -54,7 +54,7 @@ public static class DependencyInjection
         services.AddScoped<CreateGuestHandler>();
         services.AddScoped<UpdateGuestHandler>();
         services.AddScoped<GetGuestsHandler>();
-
+        services.AddScoped<DeleteGuestHandler>();
         //Stays
         services.AddScoped<CreateStayHandler>();
         services.AddScoped<CheckInStayHandler>();

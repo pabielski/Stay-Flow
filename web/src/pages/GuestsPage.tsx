@@ -17,7 +17,8 @@ import { useGuests } from "../features/guests/hooks/useGuests";
 import type { Guest } from "../features/guests/types/guest";
 import { useHotels } from "../features/hotels/hooks/useHotels";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { useDeleteGuest } from "../features/guests/hooks/useDeleteGuest";
 export function GuestsPage() {
   const { user } = useAuth();
   const { hotels } = useHotels({ includeInactive: false });
@@ -32,6 +33,8 @@ export function GuestsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editedGuest, setEditedGuest] = useState<Guest | null>(null);
 
+  const [guestToDelete, setGuestToDelete] = useState<Guest | null>(null);
+  const deleteGuest = useDeleteGuest();
   function openCreateDialog() {
     setEditedGuest(null);
     setDialogOpen(true);
@@ -41,7 +44,17 @@ export function GuestsPage() {
     setEditedGuest(guest);
     setDialogOpen(true);
   }
+  function closeDeleteDialog() {
+    setGuestToDelete(null);
+    deleteGuest.reset();
+  }
 
+  function confirmDelete() {
+    if (guestToDelete === null) {
+      return;
+    }
+    deleteGuest.mutate(guestToDelete.id, { onSuccess: closeDeleteDialog });
+  }
   return (
     <Box>
       <Stack
@@ -91,7 +104,11 @@ export function GuestsPage() {
         <Alert severity="error">{guestsQuery.error.message}</Alert>
       )}
       {guestsQuery.data && (
-        <GuestsTable guests={guestsQuery.data} onEdit={openEditDialog} />
+        <GuestsTable
+          guests={guestsQuery.data}
+          onEdit={openEditDialog}
+          onDelete={setGuestToDelete}
+        />
       )}
 
       <GuestFormDialog
@@ -99,6 +116,16 @@ export function GuestsPage() {
         hotelId={hotelId}
         guest={editedGuest}
         onClose={() => setDialogOpen(false)}
+      />
+      <ConfirmDialog
+        open={guestToDelete !== null}
+        title="Usunięcie gościa"
+        message={`Czy na pewno chcesz usunąć gościa „${guestToDelete?.firstName} ${guestToDelete?.lastName}”? Tej operacji nie można cofnąć. Gościa, który ma pobyty lub zgłoszenia, nie da się usunąć.`}
+        confirmLabel="Usuń"
+        onConfirm={confirmDelete}
+        onClose={closeDeleteDialog}
+        isPending={deleteGuest.isPending}
+        error={deleteGuest.error?.message ?? null}
       />
     </Box>
   );

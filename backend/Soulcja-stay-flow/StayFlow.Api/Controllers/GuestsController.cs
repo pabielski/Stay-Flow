@@ -14,15 +14,20 @@ public class GuestsController : ControllerBase
     private readonly GetGuestsHandler _getGuests;
     private readonly CreateGuestHandler _createGuest;
     private readonly UpdateGuestHandler _updateGuest;
+    private readonly DeleteGuestHandler _deleteGuest;
 
     public GuestsController(
         GetGuestsHandler getGuests,
         CreateGuestHandler createGuest,
-        UpdateGuestHandler updateGuest)
+        UpdateGuestHandler updateGuest,
+        DeleteGuestHandler deleteGuest)
+
     {
         _getGuests = getGuests;
         _createGuest = createGuest;
         _updateGuest = updateGuest;
+        _deleteGuest = deleteGuest;
+
     }
 
     [HttpGet("hotels/{hotelId}/guests")]
@@ -43,6 +48,12 @@ public class GuestsController : ControllerBase
     public async Task<IActionResult> Update(long id, UpdateGuestRequest request)
     {
         await _updateGuest.HandleAsync(id, request);
+        return NoContent();
+    }
+    [HttpDelete("guests/{id}")]
+    public async Task<IActionResult> Delete(long id)
+    {
+        await _deleteGuest.HandleAsync(id);
         return NoContent();
     }
 }

@@ -41,3 +41,6 @@ export function updateGuest(
     body: JSON.stringify(request),
   });
 }
+export function deleteGuest(id: number): Promise<void> {
+  return apiFetch<void>(`/api/guests/${id}`, { method: "DELETE" });
+}

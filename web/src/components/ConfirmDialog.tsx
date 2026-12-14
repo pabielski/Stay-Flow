@@ -48,7 +48,7 @@ export function ConfirmDialog({
           color={confirmColor}
           variant="contained"
           onClick={onConfirm}
-          disabled={isPending}
+          loading={isPending}
         >
           {confirmLabel}
         </Button>

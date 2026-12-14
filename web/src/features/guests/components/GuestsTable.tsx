@@ -12,13 +12,14 @@ import {
   Typography,
 } from "@mui/material";
 import type { Guest } from "../types/guest";
-
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 type GuestsTableProps = {
   guests: Guest[];
   onEdit: (guest: Guest) => void;
+  onDelete: (guest: Guest) => void;
 };
 
-export function GuestsTable({ guests, onEdit }: GuestsTableProps) {
+export function GuestsTable({ guests, onEdit, onDelete }: GuestsTableProps) {
   if (guests.length === 0) {
     return (
       <Typography color="text.secondary">
@@ -53,6 +54,15 @@ export function GuestsTable({ guests, onEdit }: GuestsTableProps) {
                     onClick={() => onEdit(guest)}
                   >
                     <EditIcon />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Usuń">
+                  <IconButton
+                    aria-label={`Usuń gościa ${guest.firstName} ${guest.lastName}`}
+                    color="error"
+                    onClick={() => onDelete(guest)}
+                  >
+                    <DeleteOutlinedIcon />
                   </IconButton>
                 </Tooltip>
               </TableCell>
