@@ -6,9 +6,13 @@ import { HotelFormDialog } from "../features/hotels/components/HotelFormDialog";
 import type { Hotel } from "../features/hotels/types/hotel";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useDeactivateHotel } from "../features/hotels/hooks/useDeactivateHotel";
+import { Permissions } from "../features/users/permissions";
+import { useAuth } from "../features/auth/hooks/useAuth";
 export function HotelsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
+  const { hasPermission } = useAuth();
+  const canManage = hasPermission(Permissions.HotelsManage);
 
   const openCreate = () => {
     setSelectedHotel(null);
@@ -44,16 +48,22 @@ export function HotelsPage() {
         <Typography variant="h4" component="h1">
           Hotele
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={openCreate}
-        >
-          Dodaj hotel
-        </Button>
+        {canManage && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={openCreate}
+          >
+            Dodaj hotel
+          </Button>
+        )}
       </Stack>
 
-      <HotelsList onEdit={openEdit} onDeactivate={setHotelToDeactivate} />
+      <HotelsList
+        onEdit={openEdit}
+        onDeactivate={setHotelToDeactivate}
+        canManage={canManage}
+      />
 
       <HotelFormDialog
         open={isFormOpen}

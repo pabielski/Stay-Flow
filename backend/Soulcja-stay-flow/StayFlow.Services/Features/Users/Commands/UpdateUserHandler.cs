@@ -41,7 +41,7 @@ public class UpdateUserHandler
         user.FirstName = request.FirstName.Trim();
         user.LastName = request.LastName.Trim();
         user.HotelId = request.HotelId;
-        user.UpdatedAt = DateTime.UtcNow;
+        // updated_at is set by the database trigger, not here.
 
         var rolesToRemove = currentRoles.Except(roles).ToList();
         var rolesToAdd = roles.Except(currentRoles).ToList();

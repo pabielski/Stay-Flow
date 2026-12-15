@@ -23,7 +23,7 @@ public class DeactivateUserHandler
         UserRules.EnsureCanChangeActiveStatus(user.Id, _currentUser.UserId);
 
         user.IsActive = false;
-        user.UpdatedAt = DateTime.UtcNow;
+        // updated_at is set by the database trigger, not here.
 
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)

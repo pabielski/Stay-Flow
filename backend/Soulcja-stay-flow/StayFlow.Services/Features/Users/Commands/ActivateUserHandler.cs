@@ -18,7 +18,7 @@ public class ActivateUserHandler
         var user = await UserCommandHelper.GetUserAsync(_userManager, id);
 
         user.IsActive = true;
-        user.UpdatedAt = DateTime.UtcNow;
+        // updated_at is set by the database trigger, not here.
 
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)

@@ -23,9 +23,14 @@ import { RoomTypesList } from "../../roomtypes/components/RoomTypesList";
 type HotelsListProps = {
   onEdit: (hotel: Hotel) => void;
   onDeactivate: (hotel: Hotel) => void;
+  canManage: boolean;
 };
 
-export function HotelsList({ onEdit, onDeactivate }: HotelsListProps) {
+export function HotelsList({
+  onEdit,
+  onDeactivate,
+  canManage,
+}: HotelsListProps) {
   const [showInactiveHotels, setShowInactiveHotels] = useState(false);
   const { hotels, isLoading, error } = useHotels({
     includeInactive: showInactiveHotels,
@@ -54,7 +59,7 @@ export function HotelsList({ onEdit, onDeactivate }: HotelsListProps) {
               <TableCell>Pokoje</TableCell>
               <TableCell>Adres</TableCell>
               <TableCell>Status</TableCell>
-              <TableCell align="right">Akcje</TableCell>
+              {canManage && <TableCell align="right">Akcje</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -73,27 +78,29 @@ export function HotelsList({ onEdit, onDeactivate }: HotelsListProps) {
                     <Chip label="Nieaktywny" size="small" />
                   )}
                 </TableCell>
-                <TableCell align="right">
-                  <Tooltip title="Edytuj">
-                    <IconButton
-                      aria-label={`Edytuj hotel ${hotel.name}`}
-                      onClick={() => onEdit(hotel)}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                  </Tooltip>
-                  {hotel.isActive && (
-                    <Tooltip title="Dezaktywuj">
+                {canManage && (
+                  <TableCell align="right">
+                    <Tooltip title="Edytuj">
                       <IconButton
-                        aria-label={`Dezaktywuj hotel ${hotel.name}`}
-                        color="error"
-                        onClick={() => onDeactivate(hotel)}
+                        aria-label={`Edytuj hotel ${hotel.name}`}
+                        onClick={() => onEdit(hotel)}
                       >
-                        <BlockIcon />
+                        <EditIcon />
                       </IconButton>
                     </Tooltip>
-                  )}
-                </TableCell>
+                    {hotel.isActive && (
+                      <Tooltip title="Dezaktywuj">
+                        <IconButton
+                          aria-label={`Dezaktywuj hotel ${hotel.name}`}
+                          color="error"
+                          onClick={() => onDeactivate(hotel)}
+                        >
+                          <BlockIcon />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
