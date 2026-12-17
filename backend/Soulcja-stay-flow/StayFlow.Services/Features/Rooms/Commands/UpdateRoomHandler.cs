@@ -24,7 +24,7 @@ public class UpdateRoomHandler
         }
         if (!_currentUser.CanAccessHotel(room.HotelId))
         {
-            throw new ForbiddenException("Brak dostępu do tego pokoju.");
+            throw new NotFoundException($"Nie znaleziono pokoju o id {id}.");
         }
         RoomCommandHelper.ApplyTo(room,request);
         

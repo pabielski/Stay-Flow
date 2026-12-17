@@ -29,7 +29,7 @@ public class DeactivateRoomHandler
         }
         if (!_currentUser.CanAccessHotel(room.HotelId))
         {
-            throw new ForbiddenException("Brak dostępu do tego pokoju.");
+            throw new NotFoundException($"Nie znaleziono pokoju o id {id}.");
         }
         room.IsActive = false;
         await _db.SaveChangesAsync();

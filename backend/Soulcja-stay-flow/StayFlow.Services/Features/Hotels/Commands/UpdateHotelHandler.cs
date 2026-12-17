@@ -22,7 +22,7 @@ namespace StayFlow.Services.Features.Hotels.Commands
         {
             if (!_currentUser.CanAccessHotel(id))
             {
-                throw new ForbiddenException("Brak dostępu do tego hotelu.");
+                throw new NotFoundException($"Nie znaleziono hotelu o id {id}.");
             }
             var hotel = await _db.Hotels.FirstOrDefaultAsync(h => h.Id == id);
 

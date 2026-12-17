@@ -27,7 +27,7 @@ public class UpdateRoomTypeHandler
 
         if (!_currentUser.CanAccessHotel(roomType.HotelId))
         {
-            throw new ForbiddenException("Brak dostępu do tego typu pokoju.");
+            throw new NotFoundException($"Nie znaleziono typu pokoju o id {id}.");
         }
 
         RoomTypeCommandHelper.ApplyTo(roomType, request);
