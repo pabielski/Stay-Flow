@@ -23,7 +23,8 @@ import { useUpdateStay } from "../hooks/useUpdateStay";
 import type { CreateStayRequest, Stay } from "../types/stay";
 import { staySchema, type StayFormValues } from "../validation/staySchema";
 import { GuestPicker } from "./GuestPicker";
-
+import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
+import { useCloseGuard } from "../../../hooks/useCloseGuard";
 type StayFormDialogProps = {
   open: boolean;
   onClose: () => void;
@@ -108,7 +109,11 @@ export function StayFormDialog({
   const today = getTodayIsoDate();
   const editable = getEditableFields(stay, today);
 
-  const { control, handleSubmit } = useForm<StayFormValues>({
+  const {
+    control,
+    handleSubmit,
+    formState: { isDirty: isFormDirty },
+  } = useForm<StayFormValues>({
     resolver: yupResolver(staySchema),
     defaultValues: stay ? fromStay(stay) : emptyValues,
   });
@@ -124,6 +129,10 @@ export function StayFormDialog({
   const [selectedGuest, setSelectedGuest] = useState<Guest | null>(
     stay?.primaryGuest ?? null,
   );
+  // The guest lives outside the form (useState), so RHF does not track it.
+  const initialGuestId = stay?.primaryGuest?.id ?? null;
+  const isGuestChanged = (selectedGuest?.id ?? null) !== initialGuestId;
+  const closeGuard = useCloseGuard(isFormDirty || isGuestChanged, onClose);
 
   const [guestError, setGuestError] = useState<string | null>(null);
   const [isGuestFormOpen, setIsGuestFormOpen] = useState(false);
@@ -210,7 +219,12 @@ export function StayFormDialog({
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <Dialog
+        open={open}
+        onClose={closeGuard.handleDialogClose}
+        fullWidth
+        maxWidth="sm"
+      >
         <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
           <DialogTitle>
             {isEdit ? "Edycja rezerwacji" : "Nowa rezerwacja"}
@@ -288,7 +302,7 @@ export function StayFormDialog({
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={onClose}>Anuluj</Button>
+            <Button onClick={closeGuard.requestClose}>Anuluj</Button>
             <Button
               type="submit"
               variant="contained"
@@ -317,6 +331,11 @@ export function StayFormDialog({
         onClose={() => setPastDateRequest(null)}
         isPending={false}
         error={null}
+      />
+      <DiscardChangesDialog
+        open={closeGuard.isConfirmOpen}
+        onDiscard={closeGuard.confirmDiscard}
+        onCancel={closeGuard.cancelDiscard}
       />
     </>
   );

@@ -18,6 +18,7 @@ type ConfirmDialogProps = {
   isPending?: boolean;
   error?: string | null;
   confirmColor?: "error" | "success" | "primary";
+  cancelLabel?: string;
 };
 
 export function ConfirmDialog({
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   onClose,
   isPending = false,
   error,
+  cancelLabel = "Zamknij",
   confirmColor = "error",
 }: ConfirmDialogProps) {
   return (
@@ -43,7 +45,7 @@ export function ConfirmDialog({
         <DialogContentText>{message}</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Zamknij</Button>
+        <Button onClick={onClose}>{cancelLabel}</Button>
         <Button
           color={confirmColor}
           variant="contained"

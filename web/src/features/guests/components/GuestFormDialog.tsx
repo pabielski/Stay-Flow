@@ -15,7 +15,8 @@ import { useCreateGuest } from "../hooks/useCreateGuest";
 import { useUpdateGuest } from "../hooks/useUpdateGuest";
 import type { Guest, UpdateGuestRequest } from "../types/guest";
 import { guestSchema, type GuestFormValues } from "../validation/guestSchema";
-
+import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
+import { useCloseGuard } from "../../../hooks/useCloseGuard";
 type GuestFormDialogProps = {
   open: boolean;
   hotelId: number | null;
@@ -64,7 +65,12 @@ export function GuestFormDialog({
   const updateGuest = useUpdateGuest();
   const activeMutation = isEdit ? updateGuest : createGuest;
 
-  const { control, handleSubmit, reset } = useForm<GuestFormValues>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = useForm<GuestFormValues>({
     resolver: yupResolver(guestSchema),
     defaultValues: emptyValues,
   });
@@ -80,7 +86,7 @@ export function GuestFormDialog({
     updateGuest.reset();
     onClose();
   }
-
+  const closeGuard = useCloseGuard(isDirty, handleClose);
   function onSubmit(values: GuestFormValues) {
     const request = toRequest(values);
 
@@ -106,46 +112,58 @@ export function GuestFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <DialogTitle>{isEdit ? "Edycja gościa" : "Nowy gość"}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            {activeMutation.isError && (
-              <Alert severity="error">{activeMutation.error.message}</Alert>
-            )}
-            <FormTextField
-              name="firstName"
-              control={control}
-              label="Imię"
-              required
-            />
-            <FormTextField
-              name="lastName"
-              control={control}
-              label="Nazwisko"
-              required
-            />
-            <FormTextField
-              name="email"
-              control={control}
-              label="E-mail"
-              type="email"
-            />
-            <FormTextField name="phone" control={control} label="Telefon" />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>Anuluj</Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={activeMutation.isPending}
-          >
-            Zapisz
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+    <>
+      <Dialog
+        open={open}
+        onClose={closeGuard.handleDialogClose}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <DialogTitle>{isEdit ? "Edycja gościa" : "Nowy gość"}</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ mt: 1 }}>
+              {activeMutation.isError && (
+                <Alert severity="error">{activeMutation.error.message}</Alert>
+              )}
+              <FormTextField
+                name="firstName"
+                control={control}
+                label="Imię"
+                required
+              />
+              <FormTextField
+                name="lastName"
+                control={control}
+                label="Nazwisko"
+                required
+              />
+              <FormTextField
+                name="email"
+                control={control}
+                label="E-mail"
+                type="email"
+              />
+              <FormTextField name="phone" control={control} label="Telefon" />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={closeGuard.requestClose}>Anuluj</Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={activeMutation.isPending}
+            >
+              Zapisz
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={closeGuard.isConfirmOpen}
+        onDiscard={closeGuard.confirmDiscard}
+        onCancel={closeGuard.cancelDiscard}
+      />
+    </>
   );
 }

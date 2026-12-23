@@ -20,6 +20,8 @@ import { useApproveHousekeepingTask } from "../hooks/useApproveHousekeepingTask"
 import { useRequestHousekeepingRework } from "../hooks/useRequestHousekeepingRework";
 import type { HousekeepingTask } from "../types/housekeeping";
 import { ChecklistProgress } from "./ChecklistProgress";
+import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
+import { useCloseGuard } from "../../../hooks/useCloseGuard";
 
 type InspectTaskDialogProps = {
   task: HousekeepingTask;
@@ -40,6 +42,7 @@ export function InspectTaskDialog({ task, onClose }: InspectTaskDialogProps) {
   const [notes, setNotes] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  const closeGuard = useCloseGuard(notes.trim() !== "", onClose);
   const status = housekeepingTaskStatuses[task.status];
   const isSaving = approveTask.isPending || requestRework.isPending;
   const actionError =
@@ -67,90 +70,102 @@ export function InspectTaskDialog({ task, onClose }: InspectTaskDialogProps) {
   };
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>Sprawdź pokój {task.roomNumber}</DialogTitle>
+    <>
+      <Dialog
+        open
+        onClose={closeGuard.handleDialogClose}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Sprawdź pokój {task.roomNumber}</DialogTitle>
 
-      <DialogContent>
-        <Stack spacing={2.5}>
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-            <Chip label={status.label} color={status.color} size="small" />
-            <Typography variant="body2" color="text.secondary">
-              {formatDate(task.scheduledDate)}
-            </Typography>
+        <DialogContent>
+          <Stack spacing={2.5}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <Chip label={status.label} color={status.color} size="small" />
+              <Typography variant="body2" color="text.secondary">
+                {formatDate(task.scheduledDate)}
+              </Typography>
+            </Stack>
+
+            {actionError && <Alert severity="error">{actionError}</Alert>}
+
+            <Stack direction="row" spacing={4}>
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Pokojowa
+                </Typography>
+                <Typography>{task.assignedToName ?? "-"}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Sprzątanie
+                </Typography>
+                <Typography>{formatCleaningTime(task)}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Checklista
+                </Typography>
+                <ChecklistProgress
+                  done={task.checklistDone}
+                  total={task.checklistTotal}
+                />
+              </Box>
+            </Stack>
+
+            {task.inspectionNotes && (
+              <Alert severity="info">
+                Poprzednie uwagi: {task.inspectionNotes}
+              </Alert>
+            )}
+
+            <TextField
+              label="Uwagi"
+              multiline
+              minRows={3}
+              value={notes}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setValidationError(null);
+              }}
+              error={validationError !== null}
+              helperText={validationError}
+            />
           </Stack>
+        </DialogContent>
 
-          {actionError && <Alert severity="error">{actionError}</Alert>}
-
-          <Stack direction="row" spacing={4}>
-            <Box>
-              <Typography variant="body2" color="text.secondary">
-                Pokojowa
-              </Typography>
-              <Typography>{task.assignedToName ?? "-"}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" color="text.secondary">
-                Sprzątanie
-              </Typography>
-              <Typography>{formatCleaningTime(task)}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" color="text.secondary">
-                Checklista
-              </Typography>
-              <ChecklistProgress
-                done={task.checklistDone}
-                total={task.checklistTotal}
-              />
-            </Box>
-          </Stack>
-
-          {task.inspectionNotes && (
-            <Alert severity="info">
-              Poprzednie uwagi: {task.inspectionNotes}
-            </Alert>
-          )}
-
-          <TextField
-            label="Uwagi"
-            multiline
-            minRows={3}
-            value={notes}
-            onChange={(e) => {
-              setNotes(e.target.value);
-              setValidationError(null);
-            }}
-            error={validationError !== null}
-            helperText={validationError}
-          />
-        </Stack>
-      </DialogContent>
-
-      <DialogActions>
-        <Button onClick={onClose} disabled={isSaving}>
-          Anuluj
-        </Button>
-        <Button
-          color="error"
-          variant="outlined"
-          startIcon={<ReplayIcon />}
-          onClick={sendToRework}
-          loading={requestRework.isPending}
-          disabled={isSaving}
-        >
-          Do poprawki
-        </Button>
-        <Button
-          color="success"
-          variant="contained"
-          startIcon={<CheckCircleOutlinedIcon />}
-          onClick={approve}
-          loading={approveTask.isPending}
-          disabled={isSaving}
-        >
-          Pokój gotowy
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <DialogActions>
+          <Button onClick={closeGuard.requestClose} disabled={isSaving}>
+            Anuluj
+          </Button>
+          <Button
+            color="error"
+            variant="outlined"
+            startIcon={<ReplayIcon />}
+            onClick={sendToRework}
+            loading={requestRework.isPending}
+            disabled={isSaving}
+          >
+            Do poprawki
+          </Button>
+          <Button
+            color="success"
+            variant="contained"
+            startIcon={<CheckCircleOutlinedIcon />}
+            onClick={approve}
+            loading={approveTask.isPending}
+            disabled={isSaving}
+          >
+            Pokój gotowy
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <DiscardChangesDialog
+        open={closeGuard.isConfirmOpen}
+        onDiscard={closeGuard.confirmDiscard}
+        onCancel={closeGuard.cancelDiscard}
+      />
+    </>
   );
 }

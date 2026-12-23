@@ -16,8 +16,6 @@ function readStoredUser(): CurrentUser | null {
 
   const user = JSON.parse(raw) as CurrentUser;
 
-  // Expired session or data saved by an older app version (e.g. before
-  // permissions were added): force a fresh login instead of crashing.
   const isOutdated = !Array.isArray(user.permissions);
 
   if (isOutdated || new Date(user.expiresAt) <= new Date()) {

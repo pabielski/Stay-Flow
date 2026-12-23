@@ -15,7 +15,8 @@ import { hotelSchema, type HotelFormValues } from "../validation/hotelSchema";
 import type { CreateHotelRequest, Hotel } from "../types/hotel";
 import { useCreateHotel } from "../hooks/useCreateHotel";
 import { useUpdateHotel } from "../hooks/useUpdateHotel";
-
+import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
+import { useCloseGuard } from "../../../hooks/useCloseGuard";
 type HotelFormDialogProps = {
   open: boolean;
   onClose: () => void;
@@ -63,7 +64,12 @@ export function HotelFormDialog({
 }: HotelFormDialogProps) {
   const isEdit = !!hotel;
 
-  const { control, handleSubmit, reset } = useForm<HotelFormValues>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = useForm<HotelFormValues>({
     resolver: yupResolver(hotelSchema),
     defaultValues: emptyValues,
   });
@@ -83,7 +89,7 @@ export function HotelFormDialog({
     updateHotel.reset();
     onClose();
   };
-
+  const closeGuard = useCloseGuard(isDirty, handleClose);
   const onSubmit = (values: HotelFormValues) => {
     const request = toRequest(values);
 
@@ -95,63 +101,75 @@ export function HotelFormDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <DialogTitle>{isEdit ? "Edycja hotelu" : "Nowy hotel"}</DialogTitle>
+    <>
+      <Dialog
+        open={open}
+        onClose={closeGuard.handleDialogClose}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <DialogTitle>{isEdit ? "Edycja hotelu" : "Nowy hotel"}</DialogTitle>
 
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            {activeMutation.error && (
-              <Alert severity="error">{activeMutation.error.message}</Alert>
-            )}
+          <DialogContent>
+            <Stack spacing={2} sx={{ mt: 1 }}>
+              {activeMutation.error && (
+                <Alert severity="error">{activeMutation.error.message}</Alert>
+              )}
 
-            <FormTextField
-              control={control}
-              name="name"
-              label="Nazwa"
-              required
-            />
-            <FormTextField
-              control={control}
-              name="city"
-              label="Miasto"
-              required
-            />
-            <FormTextField
-              control={control}
-              name="address"
-              label="Adres"
-              required
-            />
-            <FormTextField control={control} name="phone" label="Telefon" />
-            <FormTextField
-              control={control}
-              name="email"
-              label="E-mail"
-              type="email"
-            />
-            <FormTextField
-              control={control}
-              name="checkInTime"
-              label="Godzina zameldowania"
-              type="time"
-              required
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          </Stack>
-        </DialogContent>
+              <FormTextField
+                control={control}
+                name="name"
+                label="Nazwa"
+                required
+              />
+              <FormTextField
+                control={control}
+                name="city"
+                label="Miasto"
+                required
+              />
+              <FormTextField
+                control={control}
+                name="address"
+                label="Adres"
+                required
+              />
+              <FormTextField control={control} name="phone" label="Telefon" />
+              <FormTextField
+                control={control}
+                name="email"
+                label="E-mail"
+                type="email"
+              />
+              <FormTextField
+                control={control}
+                name="checkInTime"
+                label="Godzina zameldowania"
+                type="time"
+                required
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+            </Stack>
+          </DialogContent>
 
-        <DialogActions>
-          <Button onClick={handleClose}>Anuluj</Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={activeMutation.isPending}
-          >
-            Zapisz
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+          <DialogActions>
+            <Button onClick={closeGuard.requestClose}>Anuluj</Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={activeMutation.isPending}
+            >
+              Zapisz
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={closeGuard.isConfirmOpen}
+        onDiscard={closeGuard.confirmDiscard}
+        onCancel={closeGuard.cancelDiscard}
+      />
+    </>
   );
 }

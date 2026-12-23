@@ -18,7 +18,8 @@ import {
 import type { RoomType, UpdateRoomTypeRequest } from "../types/roomTypes";
 import { useCreateRoomType } from "../hooks/useCreateRoomType";
 import { useUpdateRoomType } from "../hooks/useUpdateRoomType";
-
+import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
+import { useCloseGuard } from "../../../hooks/useCloseGuard";
 type RoomTypeFormDialogProps = {
   open: boolean;
   onClose: () => void;
@@ -62,7 +63,12 @@ export function RoomTypeFormDialog({
 }: RoomTypeFormDialogProps) {
   const isEdit = !!roomType;
 
-  const { control, handleSubmit, reset } = useForm<RoomTypeFormValues>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = useForm<RoomTypeFormValues>({
     resolver: yupResolver(roomTypeSchema),
     defaultValues: emptyValues,
   });
@@ -82,7 +88,7 @@ export function RoomTypeFormDialog({
     updateRoomType.reset();
     onClose();
   };
-
+  const closeGuard = useCloseGuard(isDirty, handleClose);
   const onSubmit = (values: RoomTypeFormValues) => {
     const request = toRequest(values);
 
@@ -100,66 +106,78 @@ export function RoomTypeFormDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <DialogTitle>
-          {isEdit ? "Edycja typu pokoju" : "Nowy typ pokoju"}
-        </DialogTitle>
+    <>
+      <Dialog
+        open={open}
+        onClose={closeGuard.handleDialogClose}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <DialogTitle>
+            {isEdit ? "Edycja typu pokoju" : "Nowy typ pokoju"}
+          </DialogTitle>
 
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            {activeMutation.error && (
-              <Alert severity="error">{activeMutation.error.message}</Alert>
-            )}
+          <DialogContent>
+            <Stack spacing={2} sx={{ mt: 1 }}>
+              {activeMutation.error && (
+                <Alert severity="error">{activeMutation.error.message}</Alert>
+              )}
 
-            <FormTextField
-              control={control}
-              name="name"
-              label="Nazwa"
-              required
-            />
-            <FormTextField
-              control={control}
-              name="description"
-              label="Opis"
-              multiline
-              minRows={2}
-            />
-            <FormTextField
-              control={control}
-              name="maxOccupancy"
-              label="Liczba osób"
-              type="number"
-              required
-            />
-            <FormTextField
-              control={control}
-              name="sizeM2"
-              label="Metraż (m²)"
-              type="number"
-              required
-            />
-            <FormTextField
-              control={control}
-              name="pricePerNight"
-              label="Cena za noc (zł)"
-              type="number"
-              required
-            />
-          </Stack>
-        </DialogContent>
+              <FormTextField
+                control={control}
+                name="name"
+                label="Nazwa"
+                required
+              />
+              <FormTextField
+                control={control}
+                name="description"
+                label="Opis"
+                multiline
+                minRows={2}
+              />
+              <FormTextField
+                control={control}
+                name="maxOccupancy"
+                label="Liczba osób"
+                type="number"
+                required
+              />
+              <FormTextField
+                control={control}
+                name="sizeM2"
+                label="Metraż (m²)"
+                type="number"
+                required
+              />
+              <FormTextField
+                control={control}
+                name="pricePerNight"
+                label="Cena za noc (zł)"
+                type="number"
+                required
+              />
+            </Stack>
+          </DialogContent>
 
-        <DialogActions>
-          <Button onClick={handleClose}>Anuluj</Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={activeMutation.isPending}
-          >
-            Zapisz
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+          <DialogActions>
+            <Button onClick={closeGuard.requestClose}>Anuluj</Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={activeMutation.isPending}
+            >
+              Zapisz
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={closeGuard.isConfirmOpen}
+        onDiscard={closeGuard.confirmDiscard}
+        onCancel={closeGuard.cancelDiscard}
+      />
+    </>
   );
 }
