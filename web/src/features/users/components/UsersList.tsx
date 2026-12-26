@@ -11,6 +11,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Tooltip,
 } from "@mui/material";
 import BlockIcon from "@mui/icons-material/Block";
@@ -19,6 +20,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { useUsers } from "../hooks/useUsers";
 import type { User } from "../types/user";
+import { useTableSort } from "../../../hooks/useTableSort";
 
 type UsersListProps = {
   onEdit: (user: User) => void;
@@ -37,6 +39,7 @@ export function UsersList({
 }: UsersListProps) {
   const { users, isLoading, error } = useUsers();
   const { user: currentUser } = useAuth();
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(users);
 
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
@@ -46,17 +49,57 @@ export function UsersList({
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Imię i nazwisko</TableCell>
-            <TableCell>E-mail</TableCell>
-            <TableCell>Hotel</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "firstName"}
+                direction={order}
+                onClick={() => requestSort("firstName")}
+              >
+                Imię i nazwisko
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "email"}
+                direction={order}
+                onClick={() => requestSort("email")}
+              >
+                E-mail
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "hotelName"}
+                direction={order}
+                onClick={() => requestSort("hotelName")}
+              >
+                Hotel
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Role</TableCell>
-            <TableCell>Status</TableCell>
-            <TableCell>Ostatnie logowanie</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "isActive"}
+                direction={order}
+                onClick={() => requestSort("isActive")}
+              >
+                Status
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "lastLoginAt"}
+                direction={order}
+                onClick={() => requestSort("lastLoginAt")}
+              >
+                Ostatnie logowanie
+              </TableSortLabel>
+            </TableCell>
             <TableCell align="right">Akcje</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {users.map((user) => {
+          {sortedRows.map((user) => {
             const fullName = `${user.firstName} ${user.lastName}`;
             const isOwnAccount = currentUser?.userId === user.id;
 

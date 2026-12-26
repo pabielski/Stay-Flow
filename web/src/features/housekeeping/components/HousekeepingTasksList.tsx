@@ -9,6 +9,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Stack,
   Typography,
 } from "@mui/material";
@@ -20,6 +21,7 @@ import { formatDate } from "../../../lib/dates";
 import { housekeepingTaskStatuses } from "../housekeepingStatuses";
 import type { HousekeepingTask } from "../types/housekeeping";
 import { ChecklistProgress } from "./ChecklistProgress";
+import { useTableSort } from "../../../hooks/useTableSort";
 
 type HousekeepingTasksListProps = {
   tasks: HousekeepingTask[];
@@ -36,6 +38,8 @@ export function HousekeepingTasksList({
   onAssign,
   onInspect,
 }: HousekeepingTasksListProps) {
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(tasks);
+
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
 
@@ -44,10 +48,34 @@ export function HousekeepingTasksList({
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Pokój</TableCell>
-            <TableCell>Data</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "roomNumber"}
+                direction={order}
+                onClick={() => requestSort("roomNumber")}
+              >
+                Pokój
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "scheduledDate"}
+                direction={order}
+                onClick={() => requestSort("scheduledDate")}
+              >
+                Data
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Status</TableCell>
-            <TableCell>Pokojowa</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "assignedToName"}
+                direction={order}
+                onClick={() => requestSort("assignedToName")}
+              >
+                Pokojowa
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Checklista</TableCell>
             <TableCell align="right">Akcje</TableCell>
           </TableRow>
@@ -61,7 +89,7 @@ export function HousekeepingTasksList({
             </TableRow>
           )}
 
-          {tasks.map((task) => {
+          {sortedRows.map((task) => {
             const status = housekeepingTaskStatuses[task.status];
 
             return (

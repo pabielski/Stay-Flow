@@ -12,6 +12,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Tooltip,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
@@ -21,6 +22,7 @@ import { useRoomTypes } from "../hooks/useRoomTypes";
 import type { RoomType } from "../types/roomTypes";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { Permissions } from "../../users/permissions";
+import { useTableSort } from "../../../hooks/useTableSort";
 
 type RoomTypesTableProps = {
   hotelId: number;
@@ -43,6 +45,7 @@ export function RoomTypesTable({
   });
   const { hasPermission } = useAuth();
   const canManage = hasPermission(Permissions.RoomTypesManage);
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(roomTypes);
 
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
@@ -63,17 +66,57 @@ export function RoomTypesTable({
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Nazwa</TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "name"}
+                  direction={order}
+                  onClick={() => requestSort("name")}
+                >
+                  Nazwa
+                </TableSortLabel>
+              </TableCell>
               <TableCell>Opis</TableCell>
-              <TableCell>Liczba osób</TableCell>
-              <TableCell>Metraż (m²)</TableCell>
-              <TableCell>Cena za noc</TableCell>
-              <TableCell>Status</TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "maxOccupancy"}
+                  direction={order}
+                  onClick={() => requestSort("maxOccupancy")}
+                >
+                  Liczba osób
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "sizeM2"}
+                  direction={order}
+                  onClick={() => requestSort("sizeM2")}
+                >
+                  Metraż (m²)
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "pricePerNight"}
+                  direction={order}
+                  onClick={() => requestSort("pricePerNight")}
+                >
+                  Cena za noc
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "isActive"}
+                  direction={order}
+                  onClick={() => requestSort("isActive")}
+                >
+                  Status
+                </TableSortLabel>
+              </TableCell>
               {canManage && <TableCell align="right">Akcje</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
-            {roomTypes.map((roomType) => (
+            {sortedRows.map((roomType) => (
               <TableRow key={roomType.id}>
                 <TableCell>{roomType.name}</TableCell>
                 <TableCell>{roomType.description}</TableCell>

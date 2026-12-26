@@ -10,12 +10,14 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Tooltip,
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import BlockIcon from "@mui/icons-material/Block";
 import type { Room } from "../types/room";
 import { cleaningStatuses, technicalStatuses } from "../roomStatuses";
+import { useTableSort } from "../../../hooks/useTableSort";
 
 type RoomsListProps = {
   rooms: Room[];
@@ -34,6 +36,8 @@ export function RoomsList({
   onEdit,
   onDeactivate,
 }: RoomsListProps) {
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(rooms);
+
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
 
@@ -42,17 +46,49 @@ export function RoomsList({
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Numer</TableCell>
-            <TableCell>Piętro</TableCell>
-            <TableCell>Typ</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "number"}
+                direction={order}
+                onClick={() => requestSort("number")}
+              >
+                Numer
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "floor"}
+                direction={order}
+                onClick={() => requestSort("floor")}
+              >
+                Piętro
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "roomTypeName"}
+                direction={order}
+                onClick={() => requestSort("roomTypeName")}
+              >
+                Typ
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Czystość</TableCell>
             <TableCell>Stan techniczny</TableCell>
-            <TableCell>Status</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "isActive"}
+                direction={order}
+                onClick={() => requestSort("isActive")}
+              >
+                Status
+              </TableSortLabel>
+            </TableCell>
             {canManage && <TableCell align="right">Akcje</TableCell>}
           </TableRow>
         </TableHead>
         <TableBody>
-          {rooms.map((room) => {
+          {sortedRows.map((room) => {
             const cleaning = cleaningStatuses[room.cleaningStatus];
             const technical = technicalStatuses[room.technicalStatus];
 

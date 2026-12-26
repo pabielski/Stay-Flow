@@ -10,9 +10,11 @@ import {
   TableRow,
   Tooltip,
   Typography,
+  TableSortLabel,
 } from "@mui/material";
 import type { Guest } from "../types/guest";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import { useTableSort } from "../../../hooks/useTableSort";
 type GuestsTableProps = {
   guests: Guest[];
   onEdit: (guest: Guest) => void;
@@ -20,6 +22,10 @@ type GuestsTableProps = {
 };
 
 export function GuestsTable({ guests, onEdit, onDelete }: GuestsTableProps) {
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(
+    guests,
+    "lastName",
+  );
   if (guests.length === 0) {
     return (
       <Typography color="text.secondary">
@@ -33,14 +39,38 @@ export function GuestsTable({ guests, onEdit, onDelete }: GuestsTableProps) {
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Nazwisko i imię</TableCell>
-            <TableCell>E-mail</TableCell>
-            <TableCell>Telefon</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "lastName"}
+                direction={order}
+                onClick={() => requestSort("lastName")}
+              >
+                Nazwisko i imię
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "email"}
+                direction={order}
+                onClick={() => requestSort("email")}
+              >
+                E-mail
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "phone"}
+                direction={order}
+                onClick={() => requestSort("phone")}
+              >
+                Telefon
+              </TableSortLabel>
+            </TableCell>
             <TableCell align="right">Akcje</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
-          {guests.map((guest) => (
+          {sortedRows.map((guest) => (
             <TableRow key={guest.id}>
               <TableCell>
                 {guest.lastName} {guest.firstName}

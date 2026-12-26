@@ -10,6 +10,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   Tooltip,
 } from "@mui/material";
 import LoginIcon from "@mui/icons-material/Login";
@@ -19,6 +20,7 @@ import { formatDate } from "../../../lib/dates";
 import { paymentStatuses, stayStatuses } from "../stayStatuses";
 import type { Stay } from "../types/stay";
 import EditIcon from "@mui/icons-material/Edit";
+import { useTableSort } from "../../../hooks/useTableSort";
 
 type StaysListProps = {
   stays: Stay[];
@@ -39,6 +41,8 @@ export function StaysList({
   onCancel,
   onEdit,
 }: StaysListProps) {
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(stays);
+
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
 
@@ -47,11 +51,43 @@ export function StaysList({
       <Table>
         <TableHead>
           <TableRow>
-            <TableCell>Pokój</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "roomNumber"}
+                direction={order}
+                onClick={() => requestSort("roomNumber")}
+              >
+                Pokój
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Gość</TableCell>
-            <TableCell>Przyjazd</TableCell>
-            <TableCell>Wyjazd</TableCell>
-            <TableCell align="right">Cena</TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "checkInDate"}
+                direction={order}
+                onClick={() => requestSort("checkInDate")}
+              >
+                Przyjazd
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel
+                active={orderBy === "checkOutDate"}
+                direction={order}
+                onClick={() => requestSort("checkOutDate")}
+              >
+                Wyjazd
+              </TableSortLabel>
+            </TableCell>
+            <TableCell align="right">
+              <TableSortLabel
+                active={orderBy === "totalPrice"}
+                direction={order}
+                onClick={() => requestSort("totalPrice")}
+              >
+                Cena
+              </TableSortLabel>
+            </TableCell>
             <TableCell>Status</TableCell>
             <TableCell>Płatność</TableCell>
             <TableCell align="right">Akcje</TableCell>
@@ -66,7 +102,7 @@ export function StaysList({
             </TableRow>
           )}
 
-          {stays.map((stay) => {
+          {sortedRows.map((stay) => {
             const status = stayStatuses[stay.status];
             const payment = paymentStatuses[stay.paymentStatus];
 

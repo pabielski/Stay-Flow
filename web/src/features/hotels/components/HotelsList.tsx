@@ -13,6 +13,7 @@ import {
   Tooltip,
   Switch,
   FormControlLabel,
+  TableSortLabel,
 } from "@mui/material";
 import { useHotels } from "../hooks/useHotels";
 import EditIcon from "@mui/icons-material/Edit";
@@ -20,6 +21,7 @@ import type { Hotel } from "../types/hotel";
 import BlockIcon from "@mui/icons-material/Block";
 import { useState } from "react";
 import { RoomTypesList } from "../../roomtypes/components/RoomTypesList";
+import { useTableSort } from "../../../hooks/useTableSort";
 type HotelsListProps = {
   onEdit: (hotel: Hotel) => void;
   onDeactivate: (hotel: Hotel) => void;
@@ -35,9 +37,9 @@ export function HotelsList({
   const { hotels, isLoading, error } = useHotels({
     includeInactive: showInactiveHotels,
   });
+  const { sortedRows, orderBy, order, requestSort } = useTableSort(hotels);
   if (isLoading) return <CircularProgress />;
   if (error) return <Alert severity="error">{error}</Alert>;
-
   return (
     <>
       <FormControlLabel
@@ -54,16 +56,48 @@ export function HotelsList({
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Nazwa</TableCell>
-              <TableCell>Miasto</TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "name"}
+                  direction={order}
+                  onClick={() => requestSort("name")}
+                >
+                  Nazwa
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "city"}
+                  direction={order}
+                  onClick={() => requestSort("city")}
+                >
+                  Miasto
+                </TableSortLabel>
+              </TableCell>
               <TableCell>Pokoje</TableCell>
-              <TableCell>Adres</TableCell>
-              <TableCell>Status</TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "address"}
+                  direction={order}
+                  onClick={() => requestSort("address")}
+                >
+                  Adres
+                </TableSortLabel>
+              </TableCell>
+              <TableCell>
+                <TableSortLabel
+                  active={orderBy === "isActive"}
+                  direction={order}
+                  onClick={() => requestSort("isActive")}
+                >
+                  Status
+                </TableSortLabel>
+              </TableCell>
               {canManage && <TableCell align="right">Akcje</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
-            {hotels.map((hotel) => (
+            {sortedRows.map((hotel) => (
               <TableRow key={hotel.id}>
                 <TableCell>{hotel.name}</TableCell>
                 <TableCell>{hotel.city}</TableCell>
