@@ -258,7 +258,7 @@ CREATE TABLE checklist_templates (
     hotel_id    bigint       NOT NULL,
     name        varchar(200) NOT NULL,
     task_type   varchar(20)  NOT NULL,
-    is_active   boolean      NOT NULL DEFAULT true,
+    is_active   boolean      NOT NULL,
     created_at  timestamptz  NOT NULL DEFAULT now(),
     updated_at  timestamptz  NOT NULL DEFAULT now(),
 
@@ -269,12 +269,17 @@ CREATE TABLE checklist_templates (
         CHECK (task_type IN ('departure', 'stay_over'))
 );
 
+-- Only one active template of a given type per hotel.
+CREATE UNIQUE INDEX uq_checklist_templates_one_active
+    ON checklist_templates (hotel_id, task_type)
+    WHERE is_active;
+
 CREATE TABLE checklist_template_items (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     template_id  bigint       NOT NULL,
     position     smallint     NOT NULL,
     description  varchar(300) NOT NULL,
-    is_required  boolean      NOT NULL DEFAULT true,
+    is_required  boolean      NOT NULL,
     created_at   timestamptz  NOT NULL DEFAULT now(),
     updated_at   timestamptz  NOT NULL DEFAULT now(),
 

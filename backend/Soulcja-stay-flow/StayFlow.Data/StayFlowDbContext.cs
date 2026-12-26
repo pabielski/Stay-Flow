@@ -73,9 +73,7 @@ public partial class StayFlowDbContext : DbContext
                 .HasDefaultValueSql("now()")
                 .HasColumnName("created_at");
             entity.Property(e => e.HotelId).HasColumnName("hotel_id");
-            entity.Property(e => e.IsActive)
-                .HasDefaultValue(true)
-                .HasColumnName("is_active");
+            entity.Property(e => e.IsActive).HasColumnName("is_active");
             entity.Property(e => e.Name)
                 .HasMaxLength(200)
                 .HasColumnName("name");
@@ -109,9 +107,7 @@ public partial class StayFlowDbContext : DbContext
             entity.Property(e => e.Description)
                 .HasMaxLength(300)
                 .HasColumnName("description");
-            entity.Property(e => e.IsRequired)
-                .HasDefaultValue(true)
-                .HasColumnName("is_required");
+            entity.Property(e => e.IsRequired).HasColumnName("is_required");
             entity.Property(e => e.Position).HasColumnName("position");
             entity.Property(e => e.TemplateId).HasColumnName("template_id");
             entity.Property(e => e.UpdatedAt)

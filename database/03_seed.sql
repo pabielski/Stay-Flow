@@ -150,8 +150,8 @@ JOIN stays s  ON s.room_id = r.id AND s.check_in_date = current_date + data.from
 JOIN guests g ON g.hotel_id = h.id AND g.first_name = data.first_name AND g.last_name = data.last_name;
 
 -- One departure checklist per hotel. Hotels are not listed by name, so it works for any number of hotels.
-INSERT INTO checklist_templates (hotel_id, name, task_type)
-SELECT id, 'Sprzątanie po wyjeździe gościa', 'departure'
+INSERT INTO checklist_templates (hotel_id, name, task_type, is_active)
+SELECT id, 'Sprzątanie po wyjeździe gościa', 'departure', true
 FROM hotels;
 
 INSERT INTO checklist_template_items (template_id, position, description, is_required)
