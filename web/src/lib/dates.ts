@@ -29,3 +29,13 @@ export function countNights(checkInDate: string, checkOutDate: string): number {
     Date.UTC(inYear, inMonth - 1, inDay);
   return Math.round(difference / millisecondsPerDay);
 }
+
+export function formatDateTime(isoDateTime: string): string {
+  return new Date(isoDateTime).toLocaleString("pl-PL", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}

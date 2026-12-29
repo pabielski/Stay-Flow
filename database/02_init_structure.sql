@@ -117,6 +117,9 @@ CREATE TABLE content_pages (
 );
 
 CREATE INDEX ix_content_pages_created_by_user_id ON content_pages (created_by_user_id);
+CREATE UNIQUE INDEX uq_content_pages_one_published
+    ON content_pages (hotel_id, slug)
+    WHERE is_published;
 
 CREATE TABLE document_templates (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

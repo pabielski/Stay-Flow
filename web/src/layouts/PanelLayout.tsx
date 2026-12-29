@@ -122,7 +122,7 @@ export function PanelLayout() {
                   key={item.path}
                   component={NavLink}
                   to={item.path}
-                  end={item.path === "/"}
+                  end={item.end ?? item.path === "/"}
                   sx={{
                     borderRadius: 2,
                     mb: 0.25,

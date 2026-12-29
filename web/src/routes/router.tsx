@@ -13,6 +13,10 @@ import { RoomsPage } from "../pages/RoomsPage";
 import { GuestsPage } from "../pages/GuestsPage";
 import { StaysPage } from "../pages/StaysPage";
 import { HousekeepingTasksPage } from "../pages/HousekeepingTasksPage";
+import { ChecklistTemplatesPage } from "../pages/ChecklistTemplatesPage";
+import { ChecklistTemplateEditPage } from "../pages/ChecklistTemplateEditPage";
+import { ContentPagesPage } from "../pages/ContentPagesPage";
+import { ContentPageEditPage } from "../pages/ContentPageEditPage";
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   {
@@ -33,7 +37,6 @@ export const router = createBrowserRouter([
             element: <PermissionRoute permission={Permissions.UsersManage} />,
             children: [{ path: "users", element: <UsersPage /> }],
           },
-          { path: "*", element: <NotFoundPage /> },
           {
             element: <PermissionRoute permission={Permissions.GuestsManage} />,
             children: [{ path: "guests", element: <GuestsPage /> }],
@@ -43,13 +46,33 @@ export const router = createBrowserRouter([
             children: [{ path: "stays", element: <StaysPage /> }],
           },
           {
+            element: <PermissionRoute permission={Permissions.ContentManage} />,
+            children: [
+              { path: "content", element: <ContentPagesPage /> },
+              { path: "content/:pageType", element: <ContentPageEditPage /> },
+            ],
+          },
+          {
             element: (
               <PermissionRoute permission={Permissions.HousekeepingManage} />
             ),
             children: [
               { path: "housekeeping", element: <HousekeepingTasksPage /> },
+              {
+                path: "housekeeping/templates",
+                element: <ChecklistTemplatesPage />,
+              },
+              {
+                path: "housekeeping/templates/new",
+                element: <ChecklistTemplateEditPage />,
+              },
+              {
+                path: "housekeeping/templates/:id",
+                element: <ChecklistTemplateEditPage />,
+              },
             ],
           },
+          { path: "*", element: <NotFoundPage /> },
         ],
       },
     ],

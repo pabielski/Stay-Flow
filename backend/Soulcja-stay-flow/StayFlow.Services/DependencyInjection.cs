@@ -1,9 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using StayFlow.Services.Features.Auth.Commands;
+using StayFlow.Services.Features.Content.Commands;
+using StayFlow.Services.Features.Content.Queries;
 using StayFlow.Services.Features.Guests.Commands;
 using StayFlow.Services.Features.Guests.Queries;
 using StayFlow.Services.Features.Hotels.Commands;
 using StayFlow.Services.Features.Hotels.Queries;
+using StayFlow.Services.Features.Housekeeping.ChecklistTemplates.Commands;
+using StayFlow.Services.Features.Housekeeping.ChecklistTemplates.Queries;
 using StayFlow.Services.Features.Housekeeping.Commands;
 using StayFlow.Services.Features.Housekeeping.Queries;
 using StayFlow.Services.Features.Rooms.Commands;
@@ -74,6 +78,20 @@ public static class DependencyInjection
         services.AddScoped<CompleteHousekeepingTaskHandler>();
         services.AddScoped<ApproveHousekeepingTaskHandler>();
         services.AddScoped<RequestReworkHousekeepingTaskHandler>();
+
+        // Checklist templates
+        services.AddScoped<GetChecklistTemplatesHandler>();
+        services.AddScoped<GetChecklistTemplateHandler>();
+        services.AddScoped<CreateChecklistTemplateHandler>();
+        services.AddScoped<UpdateChecklistTemplateHandler>();
+        services.AddScoped<ActivateChecklistTemplateHandler>();
+        services.AddScoped<DeactivateChecklistTemplateHandler>();
+
+        // Content pages
+        services.AddScoped<GetContentPagesHandler>();
+        services.AddScoped<GetContentPageVersionsHandler>();
+        services.AddScoped<CreateContentPageVersionHandler>();
+        services.AddScoped<PublishContentPageHandler>();
 
         return services;
     }

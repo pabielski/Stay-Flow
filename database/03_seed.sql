@@ -32,7 +32,8 @@ INSERT INTO permissions (code, description) VALUES
     ('stays.manage',      'Zarządzanie pobytami'),
     ('users.manage',      'Zarządzanie użytkownikami i rolami'),
     ('housekeeping.work',   'Wykonywanie zadań sprzątania'),
-    ('housekeeping.manage', 'Przydzielanie i kontrola zadań sprzątania');
+    ('housekeeping.manage', 'Przydzielanie i kontrola zadań sprzątania'),
+    ('content.manage',      'Zarządzanie treściami dla gości (regulamin, informacje)');
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
@@ -47,12 +48,14 @@ FROM (VALUES
     ('ADMINISTRATOR', 'stays.manage'),
     ('ADMINISTRATOR', 'housekeeping.work'),
     ('ADMINISTRATOR', 'housekeeping.manage'),
+    ('ADMINISTRATOR', 'content.manage'),
     ('MANAGER',       'hotels.view'),
     ('MANAGER',       'room_types.manage'),
     ('MANAGER',       'rooms.manage'),
     ('MANAGER',       'guests.manage'),
     ('MANAGER',       'stays.manage'),
     ('MANAGER',       'housekeeping.manage'),
+    ('MANAGER',       'content.manage'),
     ('RECEPCJA',      'hotels.view'),
     ('RECEPCJA',      'guests.manage'),
     ('RECEPCJA',      'stays.manage'),
@@ -167,3 +170,25 @@ CROSS JOIN (VALUES
     (7, 'Wywietrzenie pokoju',                    false)
 ) AS item (position, description, is_required)
 WHERE t.task_type = 'departure';
+
+-- Guest-facing pages: one published version 1 of each page for every hotel.
+INSERT INTO content_pages (hotel_id, page_type, slug, version, title, content, is_published, published_at)
+SELECT h.id, page.page_type, page.page_type, 1, page.title, page.content, true, now()
+FROM hotels h
+CROSS JOIN (VALUES
+    ('terms', 'Regulamin hotelu',
+     '1. Doba hotelowa trwa od godziny zameldowania do godziny 11:00 dnia wyjazdu.
+2. Gość zobowiązany jest do okazania dokumentu tożsamości przy zameldowaniu.
+3. W pokojach obowiązuje zakaz palenia tytoniu i e-papierosów.
+4. Cisza nocna obowiązuje w godzinach 22:00–6:00.
+5. Hotel nie odpowiada za rzeczy pozostawione w pokoju bez nadzoru.'),
+    ('privacy', 'Polityka prywatności',
+     'Administratorem danych osobowych gości jest hotel.
+Dane przetwarzamy w celu realizacji pobytu oraz wypełnienia obowiązków prawnych.
+Gość ma prawo dostępu do swoich danych, ich sprostowania oraz żądania usunięcia.'),
+    ('info', 'Informacje dla gościa',
+     'Śniadania: 7:00–10:30, restauracja na parterze.
+Wi-Fi: sieć „Hotel-Gosc”, hasło dostępne w recepcji.
+Parking: bezpłatny dla gości hotelu.
+Recepcja czynna całą dobę.')
+) AS page (page_type, title, content);

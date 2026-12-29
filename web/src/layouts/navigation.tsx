@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import BedOutlinedIcon from "@mui/icons-material/BedOutlined";
+import ChecklistOutlinedIcon from "@mui/icons-material/ChecklistOutlined";
 import CleaningServicesOutlinedIcon from "@mui/icons-material/CleaningServicesOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
@@ -14,6 +16,7 @@ export type NavigationItem = {
   path: string;
   icon: ReactNode;
   permission?: string;
+  end?: boolean;
 };
 
 export type NavigationSection = {
@@ -42,10 +45,22 @@ export const navigationSections: NavigationSection[] = [
         icon: <PeopleAltOutlinedIcon />,
         permission: Permissions.GuestsManage,
       },
+    ],
+  },
+  {
+    title: "Housekeeping",
+    items: [
       {
-        label: "Sprzątanie",
+        label: "Zadania",
         path: "/housekeeping",
         icon: <CleaningServicesOutlinedIcon />,
+        permission: Permissions.HousekeepingManage,
+        end: true,
+      },
+      {
+        label: "Szablony checklist",
+        path: "/housekeeping/templates",
+        icon: <ChecklistOutlinedIcon />,
         permission: Permissions.HousekeepingManage,
       },
     ],
@@ -76,6 +91,12 @@ export const navigationSections: NavigationSection[] = [
         path: "/users",
         icon: <PeopleOutlinedIcon />,
         permission: Permissions.UsersManage,
+      },
+      {
+        label: "Treści dla gości",
+        path: "/content",
+        icon: <ArticleOutlinedIcon />,
+        permission: Permissions.ContentManage,
       },
     ],
   },

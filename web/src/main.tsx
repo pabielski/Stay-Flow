@@ -6,7 +6,9 @@ import { RouterProvider } from "react-router";
 import { router } from "./routes/router";
 import { theme } from "./theme/theme";
 import { AuthProvider } from "./features/auth/AuthProvider";
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
