@@ -35,9 +35,10 @@ public class CheckInStayHandler
         }
 
         var today = DateOnly.FromDateTime(DateTime.Now);
-        StayRules.EnsureCanCheckInAtReception(stay, today);
+        StayRules.EnsureCanCheckIn(stay, today);
 
         stay.Status = StayStatuses.CheckedIn;
+        stay.RoomAccessCode = RoomAccessCodeGenerator.Generate();
 
         stay.OnlineCheckIn = new OnlineCheckIn
         {

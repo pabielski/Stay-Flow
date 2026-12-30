@@ -19,29 +19,36 @@ public static class StayRules
             throw new ValidationException("Data wyjazdu musi być późniejsza niż dzisiejsza.");
         }
     }
-
-    public static void EnsureCanCheckInAtReception(Stay stay, DateOnly today)
+    public static string? GetCheckInBlockReason(Stay stay, DateOnly today)
     {
         if (stay.Status != StayStatuses.Expected)
         {
-            throw new ConflictException("Można zameldować tylko pobyt oczekujący na przyjazd.");
+            return "Można zameldować tylko pobyt oczekujący na przyjazd.";
         }
 
         if (today < stay.CheckInDate)
         {
-            throw new ConflictException(
-                "Zameldowanie jest możliwe od dnia przyjazdu (" + stay.CheckInDate.ToString("dd.MM.yyyy") + ").");
+            return "Zameldowanie jest możliwe od dnia przyjazdu (" + stay.CheckInDate.ToString("dd.MM.yyyy") + ").";
         }
 
         if (today >= stay.CheckOutDate)
         {
-            throw new ConflictException("Termin pobytu już minął.");
+            return "Termin pobytu już minął.";
         }
 
-        // The room may have broken down after the booking was made.
         if (stay.Room.TechnicalStatus == RoomTechnicalStatuses.OutOfOrder)
         {
-            throw new ConflictException("Pokój jest wyłączony z użytku. Przenieś gościa do innego pokoju.");
+            return "Pokój jest wyłączony z użytku. Przenieś gościa do innego pokoju.";
+        }
+
+        return null;
+    }
+    public static void EnsureCanCheckIn(Stay stay, DateOnly today)
+    {
+        var reason = GetCheckInBlockReason(stay, today);
+        if (reason != null)
+        {
+            throw new ConflictException(reason);
         }
     }
 

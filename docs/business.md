@@ -29,7 +29,7 @@ Gość korzysta z przeglądarki na telefonie, bez instalowania aplikacji. Person
 
 Hotelarz nie zatwierdza każdej odprawy. Widzi, kto jest zameldowany, kto jeszcze nie, i ręcznie rozwiązuje wyjątki.
 
-System nie steruje zamkami. Hotel ustawia kod (np. do skrytki z kluczem), a StayFlow pokazuje go gościowi dopiero, gdy:
+System nie steruje zamkami. Przy zameldowaniu StayFlow generuje 6-cyfrowy kod do pokoju (np. do skrytki z kluczem), a pokazuje go gościowi dopiero, gdy:
 
 - odprawa jest zakończona,
 - pobyt jest opłacony albo płatność nie jest wymagana,

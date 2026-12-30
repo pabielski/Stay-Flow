@@ -2,6 +2,8 @@
 using StayFlow.Services.Features.Auth.Commands;
 using StayFlow.Services.Features.Content.Commands;
 using StayFlow.Services.Features.Content.Queries;
+using StayFlow.Services.Features.GuestPortal.Commands;
+using StayFlow.Services.Features.GuestPortal.Queries;
 using StayFlow.Services.Features.Guests.Commands;
 using StayFlow.Services.Features.Guests.Queries;
 using StayFlow.Services.Features.Hotels.Commands;
@@ -93,6 +95,9 @@ public static class DependencyInjection
         services.AddScoped<CreateContentPageVersionHandler>();
         services.AddScoped<PublishContentPageHandler>();
 
+        //Guest Portal
+        services.AddScoped<GetGuestPortalHandler>();
+        services.AddScoped<SubmitOnlineCheckInHandler>();
         return services;
     }
 }

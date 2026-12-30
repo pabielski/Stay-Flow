@@ -42,7 +42,7 @@ public class StayRulesTests
     {
         var stay = CreateStay(StayStatuses.Expected);
 
-        StayRules.EnsureCanCheckInAtReception(stay, today: new DateOnly(2026, 12, 10));
+        StayRules.EnsureCanCheckIn(stay, today: new DateOnly(2026, 12, 10));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class StayRulesTests
         var stay = CreateStay(StayStatuses.Expected);
 
         Assert.Throws<ConflictException>(() =>
-            StayRules.EnsureCanCheckInAtReception(stay, today: new DateOnly(2026, 12, 9)));
+            StayRules.EnsureCanCheckIn(stay, today: new DateOnly(2026, 12, 9)));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public class StayRulesTests
         var stay = CreateStay(StayStatuses.Expected);
 
         Assert.Throws<ConflictException>(() =>
-            StayRules.EnsureCanCheckInAtReception(stay, today: new DateOnly(2026, 12, 13)));
+            StayRules.EnsureCanCheckIn(stay, today: new DateOnly(2026, 12, 13)));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class StayRulesTests
         var stay = CreateStay(StayStatuses.Cancelled);
 
         Assert.Throws<ConflictException>(() =>
-            StayRules.EnsureCanCheckInAtReception(stay, today: new DateOnly(2026, 12, 10)));
+            StayRules.EnsureCanCheckIn(stay, today: new DateOnly(2026, 12, 10)));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class StayRulesTests
         stay.Room.TechnicalStatus = "out_of_order";
 
         Assert.Throws<ConflictException>(() =>
-            StayRules.EnsureCanCheckInAtReception(stay, today: new DateOnly(2026, 12, 10)));
+            StayRules.EnsureCanCheckIn(stay, today: new DateOnly(2026, 12, 10)));
     }
 
     // Check out
