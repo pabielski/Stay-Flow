@@ -17,8 +17,16 @@ import { ChecklistTemplatesPage } from "../pages/ChecklistTemplatesPage";
 import { ChecklistTemplateEditPage } from "../pages/ChecklistTemplateEditPage";
 import { ContentPagesPage } from "../pages/ContentPagesPage";
 import { ContentPageEditPage } from "../pages/ContentPageEditPage";
+import { StayDetailsPage } from "../pages/StayDetailsPage";
+import { PortalLayout } from "../layouts/PortalLayout";
+import { GuestPortalPage } from "../pages/GuestPortalPage";
+
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
+  {
+    element: <PortalLayout />,
+    children: [{ path: "/portal/:token", element: <GuestPortalPage /> }],
+  },
   {
     element: <ProtectedRoute />,
     children: [
@@ -43,7 +51,10 @@ export const router = createBrowserRouter([
           },
           {
             element: <PermissionRoute permission={Permissions.StaysManage} />,
-            children: [{ path: "stays", element: <StaysPage /> }],
+            children: [
+              { path: "stays", element: <StaysPage /> },
+              { path: "stays/:id", element: <StayDetailsPage /> },
+            ],
           },
           {
             element: <PermissionRoute permission={Permissions.ContentManage} />,

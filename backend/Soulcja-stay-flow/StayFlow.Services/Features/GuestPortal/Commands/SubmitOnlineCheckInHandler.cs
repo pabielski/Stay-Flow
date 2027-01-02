@@ -55,14 +55,32 @@ public class SubmitOnlineCheckInHandler
             throw new ConflictException(
                 "Regulamin został zaktualizowany. Zapoznaj się z nową wersją i wyślij formularz ponownie.");
         }
+        bool isPaidNow = false;
+        if (stay.PaymentStatus == PaymentStatuses.Unpaid)
+        {
+            if (request.PaymentMethod == null)
+            {
+                throw new ValidationException("Wybierz metodę płatności.");
+            }
 
+            if (!PaymentMethods.IsValid(request.PaymentMethod))
+            {
+                throw new ValidationException("Nieprawidłowa metoda płatności.");
+            }
+
+            // Simulated payment: BLIK marks the stay as paid. A real gateway would be called here.
+            isPaidNow = request.PaymentMethod == PaymentMethods.Blik;
+        }
         var guest = stay.StayGuests.First(sg => sg.IsPrimary).Guest;
         GuestCommandHelper.ApplyTo(guest, request);
-        await GuestCommandHelper.EnsureUniqueEmailAsync(_db, guest.HotelId, guest.Email, guest.Id);
+      
 
         stay.Status = StayStatuses.CheckedIn;
         stay.RoomAccessCode = RoomAccessCodeGenerator.Generate();
-
+        if (isPaidNow)
+        {
+            stay.PaymentStatus = PaymentStatuses.Paid;
+        }
         string? guestNotes = null;
         if (!string.IsNullOrWhiteSpace(request.GuestNotes))
         {
@@ -96,7 +114,7 @@ public class SubmitOnlineCheckInHandler
             ConstraintName: "uq_guests_hotel_email"
         })
         {
-            throw new ConflictException("Gość z tym adresem e-mail już istnieje w tym hotelu.");
+            throw new ConflictException("Nie można użyć tego adresu e-mail. Podaj inny adres albo zgłoś się do recepcji.");
         }
     }
 }

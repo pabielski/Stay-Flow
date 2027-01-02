@@ -4,12 +4,14 @@ import type {
   Stay,
   StayFilters,
   UpdateStayRequest,
+  StayDetails,
 } from "../types/stay";
 
 export const stayKeys = {
   all: ["stays"] as const,
   list: (hotelId: number, filters: StayFilters) =>
     ["stays", hotelId, filters] as const,
+  detail: (id: number) => ["stays", "detail", id] as const,
 };
 
 export function getStays(
@@ -33,7 +35,9 @@ export function getStays(
   }
   return apiFetch<Stay[]>(`/api/hotels/${hotelId}/stays?${queryString}`);
 }
-
+export function getStay(id: number): Promise<StayDetails> {
+  return apiFetch<StayDetails>(`/api/stays/${id}`);
+}
 export function createStay(request: CreateStayRequest): Promise<Stay> {
   return apiFetch<Stay>("/api/stays", {
     method: "POST",
@@ -59,4 +63,7 @@ export function checkOutStay(id: number): Promise<void> {
 
 export function cancelStay(id: number): Promise<void> {
   return apiFetch<void>(`/api/stays/${id}/cancel`, { method: "POST" });
+}
+export function markStayAsPaid(id: number): Promise<void> {
+  return apiFetch<void>(`/api/stays/${id}/mark-paid`, { method: "POST" });
 }

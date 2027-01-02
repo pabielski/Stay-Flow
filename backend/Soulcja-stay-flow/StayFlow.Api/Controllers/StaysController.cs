@@ -17,8 +17,10 @@ public class StaysController : ControllerBase
     private readonly CancelStayHandler _cancelStay;
     private readonly GetStaysHandler _getStays;
     private readonly UpdateStayHandler _updateStay;
+    private readonly MarkStayAsPaidHandler _markStayAsPaid;
+    private readonly GetStayDetailsHandler _getStayDetails;
 
-    public StaysController(CreateStayHandler createStay, CheckInStayHandler checkInStay, CheckOutStayHandler checkOutStay, CancelStayHandler cancelStay, GetStaysHandler getStays, UpdateStayHandler updateStay)
+    public StaysController(CreateStayHandler createStay, CheckInStayHandler checkInStay, CheckOutStayHandler checkOutStay, CancelStayHandler cancelStay, GetStaysHandler getStays, UpdateStayHandler updateStay, MarkStayAsPaidHandler markStayAsPaid, GetStayDetailsHandler getStayDetails)
     {
         _createStay = createStay;
         _checkInStay = checkInStay;
@@ -26,6 +28,8 @@ public class StaysController : ControllerBase
         _cancelStay = cancelStay;
         _getStays = getStays;
         _updateStay = updateStay;
+        _markStayAsPaid = markStayAsPaid;
+        _getStayDetails = getStayDetails;
     }
 
     [HttpGet("hotels/{hotelId}/stays")]
@@ -37,6 +41,12 @@ public class StaysController : ControllerBase
     {
         var stays = await _getStays.HandleAsync(hotelId, status, from, to);
         return Ok(stays);
+    }
+    [HttpGet("stays/{id}")]
+    public async Task<IActionResult> GetById(long id)
+    {
+        var stay = await _getStayDetails.HandleAsync(id);
+        return Ok(stay);
     }
 
     [HttpPost("stays")]
@@ -73,4 +83,11 @@ public class StaysController : ControllerBase
         await _cancelStay.HandleAsync(id);
         return NoContent();
     }
+    [HttpPost("stays/{id}/mark-paid")]
+    public async Task<IActionResult> MarkAsPaid(long id)
+    {
+        await _markStayAsPaid.HandleAsync(id);
+        return NoContent();
+    }
+
 }

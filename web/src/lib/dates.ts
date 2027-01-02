@@ -30,6 +30,21 @@ export function countNights(checkInDate: string, checkOutDate: string): number {
   return Math.round(difference / millisecondsPerDay);
 }
 
+// "1 noc", "3 noce", "5 nocy"
+export function formatNights(nights: number): string {
+  if (nights === 1) return "1 noc";
+  const lastDigit = nights % 10;
+  const lastTwoDigits = nights % 100;
+  if (
+    lastDigit >= 2 &&
+    lastDigit <= 4 &&
+    (lastTwoDigits < 12 || lastTwoDigits > 14)
+  ) {
+    return `${nights} noce`;
+  }
+  return `${nights} nocy`;
+}
+
 export function formatDateTime(isoDateTime: string): string {
   return new Date(isoDateTime).toLocaleString("pl-PL", {
     day: "2-digit",

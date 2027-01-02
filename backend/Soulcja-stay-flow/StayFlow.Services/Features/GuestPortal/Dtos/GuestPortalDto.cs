@@ -1,4 +1,4 @@
-﻿using StayFlow.Services.Features.Content.Dtos;
+﻿
 using StayFlow.Services.Features.Guests.Dtos;
 
 namespace StayFlow.Services.Features.GuestPortal.Dtos;
@@ -21,7 +21,9 @@ public class GuestPortalDto
     // Online check-in form
     public bool CanCheckInOnline { get; set; }
     public string? CheckInBlockReason { get; set; }
-    public GuestPortalTermsDto? Terms { get; set; }
+    public GuestPortalDocumentDto? Terms { get; set; }
+    public GuestPortalDocumentDto? PrivacyPolicy { get; set; }
+    public decimal TotalPrice { get; set; }
 
     // "Your room" screen
     public RoomAccessStatus AccessStatus { get; set; } = null!;

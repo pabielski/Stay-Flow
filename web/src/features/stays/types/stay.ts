@@ -32,6 +32,23 @@ export type StayFilters = {
   from: string | null;
   to: string | null;
 };
+export type OnlineCheckIn = {
+  method: "online" | "manual";
+  completedAt: string;
+  estimatedArrivalTime: string | null;
+  guestNotes: string | null;
+  termsVersion: number | null;
+};
 
-export type StayAction = "check-in" | "check-out" | "cancel";
+export type StayDetails = Stay & {
+  hotelId: number;
+  checkInToken: string;
+  roomAccessCode: string | null;
+  onlineCheckIn: OnlineCheckIn | null;
+};
+export type PendingStayAction = {
+  stay: Stay;
+  action: StayAction;
+};
+export type StayAction = "check-in" | "check-out" | "cancel" | "mark-paid";
 export type UpdateStayRequest = CreateStayRequest;

@@ -21,6 +21,10 @@ public static class StayRules
     }
     public static string? GetCheckInBlockReason(Stay stay, DateOnly today)
     {
+        if (stay.Status == StayStatuses.Cancelled)
+        {
+            return "Ta rezerwacja została anulowana.";
+        }
         if (stay.Status != StayStatuses.Expected)
         {
             return "Można zameldować tylko pobyt oczekujący na przyjazd.";
@@ -38,7 +42,7 @@ public static class StayRules
 
         if (stay.Room.TechnicalStatus == RoomTechnicalStatuses.OutOfOrder)
         {
-            return "Pokój jest wyłączony z użytku. Przenieś gościa do innego pokoju.";
+            return "Pokój jest wyłączony z użytku.";
         }
 
         return null;
@@ -133,6 +137,18 @@ public static class StayRules
         if (roomChanged || guestChanged || checkInChanged || checkOutChanged)
         {
             throw new ConflictException("W zakończonym lub anulowanym pobycie można zmienić tylko uwagi.");
+        }
+    }
+    public static void EnsureCanMarkAsPaid(Stay stay)
+    {
+        if (stay.Status == StayStatuses.Cancelled)
+        {
+            throw new ConflictException("Nie można rozliczyć anulowanego pobytu.");
+        }
+
+        if (stay.PaymentStatus != PaymentStatuses.Unpaid)
+        {
+            throw new ConflictException("Pobyt jest już rozliczony.");
         }
     }
 }

@@ -23,16 +23,13 @@ import type { RoomType } from "../types/roomTypes";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { Permissions } from "../../users/permissions";
 import { useTableSort } from "../../../hooks/useTableSort";
+import { formatPrice } from "../../../lib/money";
 
 type RoomTypesTableProps = {
   hotelId: number;
   onEdit: (roomType: RoomType) => void;
   onDeactivate: (roomType: RoomType) => void;
 };
-
-function formatPrice(price: number) {
-  return price.toLocaleString("pl-PL", { style: "currency", currency: "PLN" });
-}
 
 export function RoomTypesTable({
   hotelId,

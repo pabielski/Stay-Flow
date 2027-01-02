@@ -43,11 +43,16 @@ public class GetGuestPortalHandler
         var room = stay.Room;
         var hotel = room.Hotel;
 
-        var terms = await _db.ContentPages
-            .FirstOrDefaultAsync(p =>
+        var publishedDocuments = await _db.ContentPages
+            .Where(p =>
                 p.HotelId == hotel.Id
-                && p.PageType == ContentPageTypes.Terms
-                && p.IsPublished);
+                && p.IsPublished
+                && (p.PageType == ContentPageTypes.Terms
+                    || p.PageType == ContentPageTypes.Privacy))
+            .ToListAsync();
+
+        var terms = publishedDocuments.FirstOrDefault(p => p.PageType == ContentPageTypes.Terms);
+        var privacyPolicy = publishedDocuments.FirstOrDefault(p => p.PageType == ContentPageTypes.Privacy);
 
         var checkInBlockReason = StayRules.GetCheckInBlockReason(stay, today);
 
@@ -68,19 +73,28 @@ public class GetGuestPortalHandler
 
             CanCheckInOnline = checkInBlockReason == null && terms != null,
             CheckInBlockReason = checkInBlockReason,
+            TotalPrice = stay.TotalPrice,
             AccessStatus = accessStatus,
         };
 
         if (terms != null)
         {
-            dto.Terms = new GuestPortalTermsDto
+            dto.Terms = new GuestPortalDocumentDto
             {
                 Id = terms.Id,
                 Title = terms.Title,
                 Content = terms.Content,
             };
         }
-
+        if (privacyPolicy != null)
+        {
+            dto.PrivacyPolicy = new GuestPortalDocumentDto
+            {
+                Id = privacyPolicy.Id,
+                Title = privacyPolicy.Title,
+                Content = privacyPolicy.Content,
+            };
+        }
         if (accessStatus.CanShowCode)
         {
             dto.RoomNumber = room.Number;

@@ -13,4 +13,5 @@ public class SubmitOnlineCheckInRequest : GuestRequestBase
 
     [MaxLength(1000, ErrorMessage = "Uwagi mogą mieć maksymalnie 1000 znaków.")]
     public string? GuestNotes { get; set; }
+    public string? PaymentMethod { get; set; }
 }

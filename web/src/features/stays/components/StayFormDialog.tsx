@@ -13,7 +13,12 @@ import {
 } from "@mui/material";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { FormTextField } from "../../../components/form/FormTextField";
-import { countNights, formatDate, getTodayIsoDate } from "../../../lib/dates";
+import {
+  countNights,
+  formatDate,
+  formatNights,
+  getTodayIsoDate,
+} from "../../../lib/dates";
 import { GuestFormDialog } from "../../guests/components/GuestFormDialog";
 import type { Guest } from "../../guests/types/guest";
 import { useRooms } from "../../rooms/hooks/useRooms";
@@ -25,6 +30,7 @@ import { staySchema, type StayFormValues } from "../validation/staySchema";
 import { GuestPicker } from "./GuestPicker";
 import { DiscardChangesDialog } from "../../../components/DiscardChangesDialog";
 import { useCloseGuard } from "../../../hooks/useCloseGuard";
+import { formatPrice } from "../../../lib/money";
 type StayFormDialogProps = {
   open: boolean;
   onClose: () => void;
@@ -79,24 +85,6 @@ function getEditableFields(stay: Stay | null, today: string): EditableFields {
     };
   }
   return { guest: false, room: false, checkIn: false, checkOut: false };
-}
-
-function formatPrice(amount: number): string {
-  return amount.toLocaleString("pl-PL", { style: "currency", currency: "PLN" });
-}
-
-function nightsLabel(nights: number): string {
-  if (nights === 1) return "noc";
-  const lastDigit = nights % 10;
-  const lastTwoDigits = nights % 100;
-  if (
-    lastDigit >= 2 &&
-    lastDigit <= 4 &&
-    (lastTwoDigits < 12 || lastTwoDigits > 14)
-  ) {
-    return "noce";
-  }
-  return "nocy";
 }
 
 export function StayFormDialog({
@@ -164,7 +152,7 @@ export function StayFormDialog({
 
   let pricePreview: string | null = null;
   if (pricePerNight !== null && nights > 0) {
-    pricePreview = `${nights} ${nightsLabel(nights)} × ${formatPrice(pricePerNight)} = ${formatPrice(nights * pricePerNight)}`;
+    pricePreview = `${formatNights(nights)} × ${formatPrice(pricePerNight)} = ${formatPrice(nights * pricePerNight)}`;
   }
 
   const onlyNotesEditable =

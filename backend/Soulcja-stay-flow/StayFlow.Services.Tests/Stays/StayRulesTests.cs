@@ -255,4 +255,50 @@ public class StayRulesTests
         Assert.Throws<ConflictException>(() =>
             Update(stay, today: new DateOnly(2026, 12, 5), checkOutDate: new DateOnly(2026, 12, 14)));
     }
+    // Mark as paid
+
+    [Fact]
+    public void EnsureCanMarkAsPaid_UnpaidExpectedStay_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.Expected);
+        stay.PaymentStatus = PaymentStatuses.Unpaid;
+
+        StayRules.EnsureCanMarkAsPaid(stay);
+    }
+
+    [Fact]
+    public void EnsureCanMarkAsPaid_UnpaidCheckedOutStay_DoesNotThrow()
+    {
+        var stay = CreateStay(StayStatuses.CheckedOut);
+        stay.PaymentStatus = PaymentStatuses.Unpaid;
+
+        StayRules.EnsureCanMarkAsPaid(stay);
+    }
+
+    [Fact]
+    public void EnsureCanMarkAsPaid_CancelledStay_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.Cancelled);
+        stay.PaymentStatus = PaymentStatuses.Unpaid;
+
+        Assert.Throws<ConflictException>(() => StayRules.EnsureCanMarkAsPaid(stay));
+    }
+
+    [Fact]
+    public void EnsureCanMarkAsPaid_AlreadyPaid_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+        stay.PaymentStatus = PaymentStatuses.Paid;
+
+        Assert.Throws<ConflictException>(() => StayRules.EnsureCanMarkAsPaid(stay));
+    }
+
+    [Fact]
+    public void EnsureCanMarkAsPaid_PaymentNotRequired_ThrowsConflict()
+    {
+        var stay = CreateStay(StayStatuses.CheckedIn);
+        stay.PaymentStatus = PaymentStatuses.NotRequired;
+
+        Assert.Throws<ConflictException>(() => StayRules.EnsureCanMarkAsPaid(stay));
+    }
 }

@@ -64,10 +64,12 @@ public static class DependencyInjection
         //Stays
         services.AddScoped<CreateStayHandler>();
         services.AddScoped<CheckInStayHandler>();
+        services.AddScoped<GetStayDetailsHandler>();
         services.AddScoped<CheckOutStayHandler>();
         services.AddScoped<CancelStayHandler>();
         services.AddScoped<GetStaysHandler>();
         services.AddScoped<UpdateStayHandler>();
+        services.AddScoped<MarkStayAsPaidHandler>();
 
         // Housekeeping
         services.AddScoped<GetHousekeepingStaffHandler>();
